@@ -2779,7 +2779,7 @@ function renderMealWindowRow(){
     return `<button class="week-btn ${mw.id===activeMealWindow?'active':''} ${bloqueado?'locked':''}" data-id="${mw.id}">${mw.label.toUpperCase()}${bloqueado?' 🔒':''}</button>`;
   }).join('');
   el.querySelectorAll('.week-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{ activeMealWindow = btn.dataset.id; renderMacroCard(); renderMealCard(); });
+    btn.addEventListener('click',()=>{ activeMealWindow = btn.dataset.id; renderMealWindowRow(); renderMacroCard(); renderMealCard(); });
   });
 }
 

@@ -2800,7 +2800,7 @@ function renderMealWindowRow(){
     `<button class="week-btn ${mw.id===activeMealWindow?'active':''}" data-id="${mw.id}">${mw.label.toUpperCase()}</button>`
   ).join('');
   el.querySelectorAll('.week-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{ activeMealWindow = btn.dataset.id; renderMacroCard(); renderMealCard(); });
+    btn.addEventListener('click',()=>{ activeMealWindow = btn.dataset.id; renderMealWindowRow(); renderMacroCard(); renderMealCard(); });
   });
 }
 
