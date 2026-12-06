@@ -50,6 +50,11 @@
   .accordion summary::-webkit-details-marker{display:none;}
   .accordion summary::after{content:"+";font-size:16px;color:var(--text-faint);}
   .accordion[open] summary::after{content:"–";}
+  #analysisCard summary,#feelHistoryCard summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  #analysisCard summary::-webkit-details-marker,#feelHistoryCard summary::-webkit-details-marker{display:none}
+  #analysisCard summary::after,#feelHistoryCard summary::after{content:"+";font-size:16px;color:var(--text-faint)}
+  #analysisCard[open] summary::after,#feelHistoryCard[open] summary::after{content:"–"}
+  #analysisCard[open] summary,#feelHistoryCard[open] summary{margin-bottom:10px!important}
   .accordion .content{padding:0 14px 14px;}
   .param-row{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
   .param-row:last-child{border-bottom:none;}
@@ -248,7 +253,7 @@
   <div id="feelView" style="display:none">
     <details class="card" id="logrosCard" style="margin:14px auto 0;max-width:420px"></details>
     <div class="card" id="feelCard" style="margin-top:14px"></div>
-    <div class="card" id="feelHistoryCard" style="margin-top:12px;display:none"></div>
+    <details class="card" id="feelHistoryCard" style="margin-top:12px;display:none"></details>
   </div>
 
   <div id="trainingView" style="display: none;">
@@ -1629,7 +1634,7 @@ function renderFeelHistory(){
   if(!dates.length){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='';
   el.innerHTML = `
-    <div class="section-label" style="margin:0 0 4px">Días anteriores</div>
+    <summary class="section-label" style="margin:0">Días anteriores · ${dates.length}</summary>
     ${dates.map(d=>{
       const f = dailyFeel[d];
       const emo = (f.emociones||[]).length ? `<div style="font-size:10px;color:var(--text-faint);margin-top:2px">${f.emociones.join(' · ')}</div>` : '';
