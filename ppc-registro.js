@@ -806,7 +806,7 @@
 (function(){
  try{
   if(typeof athleteRef==='undefined' || typeof ATHLETE_ID==='undefined') return;
-  var VERS_IDS = ['paul-cifuentes-julio-2026'], VERSION = 'RVR1960';
+  var VERS_IDS = ['paul-cifuentes-julio-2026','sandy-gaete-julio-2026'], VERSION = 'RVR1960';
   var forzado = VERS_IDS.indexOf(ATHLETE_ID)>=0, D = {activo:false, oculto:false};
   var V = [
    ['Disciplina','1 Corintios 9:25','Todo aquel que lucha, de todo se abstiene; ellos, para recibir una corona corruptible, pero nosotros, una incorruptible.'],
@@ -875,7 +875,7 @@
   function render(){
    var prev = document.getElementById('ppcVersCard');
    if(!(forzado || D.activo) || D.oculto || ocultoHoy()){ if(prev) prev.remove(); return; }
-   var host = document.getElementById('feelView'); if(!host) return;
+   var host = (prev && prev.parentNode) || ['feelView','trainingView'].map(function(i){return document.getElementById(i);}).filter(function(e){return e && e.style.display!=='none' && getComputedStyle(e).display!=='none';})[0] || document.getElementById('feelView'); if(!host) return;
    css();
    var v = hoyV();
    if(!prev){ prev = document.createElement('div'); prev.id = 'ppcVersCard'; host.insertBefore(prev, host.firstChild); }
