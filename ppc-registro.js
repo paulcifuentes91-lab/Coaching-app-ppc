@@ -875,7 +875,7 @@
   function render(){
    var prev = document.getElementById('ppcVersCard');
    if(!(forzado || D.activo) || D.oculto || ocultoHoy()){ if(prev) prev.remove(); return; }
-   var host = (prev && prev.parentNode) || ['feelView','trainingView'].map(function(i){return document.getElementById(i);}).filter(function(e){return e && e.style.display!=='none' && getComputedStyle(e).display!=='none';})[0] || document.getElementById('feelView'); if(!host) return;
+   var host = document.getElementById('feelView'); if(!host) return;
    css();
    var v = hoyV();
    if(!prev){ prev = document.createElement('div'); prev.id = 'ppcVersCard'; host.insertBefore(prev, host.firstChild); }
