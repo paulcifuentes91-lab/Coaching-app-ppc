@@ -1345,6 +1345,8 @@ window.ppcAlertasExtra = function(a){
 window.ppcMergeContacto = function(a, datos){
   const c = datos && datos.contacto; if(!c) return;
   ["pagoMonto","pagoMeses","pagoEstado","pagoProximo","modalidad","dietaTipo","sinGluten"].forEach(k=>{ if(c[k]!==undefined) a[k]=c[k]; });
+  /* Estado y tipo de plan tambien vienen de la nube al cargar el panel (antes solo se aplicaban al abrir la ficha, y mientras tanto la lista mostraba el valor viejo del archivo: Francisca "en pausa" aunque estaba activa) */
+  ["estado","tipoPlan"].forEach(k=>{ if(c[k]) a[k]=c[k]; });
   if(Array.isArray(c.etiquetas)) a.etiquetas = c.etiquetas;
 };
 /* Ficha: pinta los campos nuevos y devuelve lo que hay que guardar en `contacto` */
@@ -5295,15 +5297,16 @@ async function cargarDatosHome(){
  HOME.cargando = true;
  const marca = document.getElementById("homeCargando");
  if(marca) marca.style.display = "inline";
- for(const a of ATLETAS){
+ /* En paralelo: antes se leian de a uno y la lista tardaba en mostrar el estado real */
+ await Promise.all(ATLETAS.map(async a=>{
   const id = FB_ID[a.id];
-  if(!id) continue;
+  if(!id) return;
   try{
    const doc = await FB.db.collection("athletes").doc(id).get();
    HOME.datos[a.id] = doc.exists ? doc.data() : null;
    try{ if(typeof ppcMergeContacto==="function") ppcMergeContacto(a, HOME.datos[a.id]); }catch(e){}
   }catch(e){ HOME.datos[a.id] = null; }
- }
+ }));
  HOME.prospectos = await cargarProspectos();
  HOME.cargando = false; HOME.cargado = true;
  if(marca) marca.style.display = "none";
@@ -6325,6 +6328,11 @@ const mergeOrig = window.ppcMergeContacto;
 window.ppcMergeContacto = function(a, datos){
   try{ if(mergeOrig) mergeOrig(a, datos); }catch(e){}
   try{ const p = datos && datos.plan; if(p && p.accessExpiresAt!==undefined){ a.vence = esFecha(p.accessExpiresAt) ? p.accessExpiresAt : ""; } }catch(e){}
+  /* Fechas de inicio y chequeo reales de la nube al cargar el panel (misma regla que al abrir la ficha: si la copia local es mas nueva, se respeta) */
+  try{ const p = datos && datos.plan; if(p){
+    const localNuevo = esFecha(a.ini_f) && esFecha(p.startDate) && a.ini_f > p.startDate;
+    if(!localNuevo){ if(esFecha(p.startDate)) a.ini_f = p.startDate; if(esFecha(p.checkDate)) a.chk = p.checkDate; }
+  } }catch(e){}
 };
 try{ iniciarSidebar(); iniciarBotones(); }catch(e){}
 })();
