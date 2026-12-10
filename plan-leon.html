@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Plan · León Amezaga</title>
+<title>Plan · León Espinoza Amezaga</title>
 <link rel="manifest" href="./manifest-leon.json">
 <meta name="theme-color" content="#E8C15C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -372,7 +372,7 @@ const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7
    volver a tocar este código. */
 const DEFAULT_PLAN = {
  "eyebrow": "Macrociclo Ganancia muscular · Fase 1 Adaptación · Semana 1 a 4",
- "nombre": "León Amezaga",
+ "nombre": "León Espinoza Amezaga",
  "meta": "<b>Ganancia muscular</b> · desde 64 kg · primera fase de 12 semanas",
  "accessExpiresAt": null,
  "startDate": "2026-12-14",
@@ -1131,7 +1131,7 @@ athleteRef.onSnapshot((doc)=>{
     if(data.plan){
       const p = data.plan;
       headerEyebrow = p.eyebrow || DEFAULT_PLAN.eyebrow;
-      headerNombre = p.nombre || DEFAULT_PLAN.nombre;
+      headerNombre = (data.contacto && data.contacto.nombre) || p.nombre || DEFAULT_PLAN.nombre;
       headerMeta = p.meta || DEFAULT_PLAN.meta;
       accessExpiresAt = (p.accessExpiresAt !== undefined) ? p.accessExpiresAt : DEFAULT_PLAN.accessExpiresAt;
       planStartDate = p.startDate || DEFAULT_PLAN.startDate;
