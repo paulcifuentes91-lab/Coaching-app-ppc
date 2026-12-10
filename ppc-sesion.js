@@ -226,17 +226,25 @@
    }, function(e){ P.err = e.message; pintar(P); });
   });
   armar();
-  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){}); }catch(e){}
+  pedirWake();
+  try{ if(window.Notification && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
   tick = setInterval(reloj, 250);
  }
+ function pedirWake(){
+  try{ if(!navigator.wakeLock || (wake && !wake.released)) return; navigator.wakeLock.request('screen').then(function(w){ wake = w; w.addEventListener('release', function(){ avisoWake(); }); avisoWake(); }).catch(function(){ wake = null; avisoWake(); }); }catch(e){}
+ }
+ function avisoWake(){ var e = q('#sesWake'); if(!e) return; var on = wake && !wake.released; e.textContent = on ? '🔆 Pantalla encendida' : '⚠️ Pantalla puede bloquearse'; e.style.color = on ? '#3fbf7f' : '#e0a03d'; }
+ function avisar(P){
+  try{ if(window.Notification && Notification.permission==='granted'){ var t = '⏱ '+P.name.split(' ')[0]+': ¡descanso listo!', o = {body:'Siguiente serie', tag:'ppc-ses-'+P.slot, renotify:true, vibrate:[200,100,200]}; if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){ navigator.serviceWorker.getRegistration().then(function(r){ if(r) r.showNotification(t,o); else new Notification(t,o); }).catch(function(){ new Notification(t,o); }); } else new Notification(t,o); } }catch(e){}
+ }
  function armar(){
-  var o = ov(); o.innerHTML = '<div class="top"><div><div class="mono">Sesión presencial · <span id="sesHora"></span></div><b style="font-size:17px">⏱ <span id="sesDur">0:00</span></b></div><div style="display:flex;gap:8px"><button class="b2" id="sm">Salir</button><button class="b2" id="sf" style="border-color:#E8C15C;color:#E8C15C">🏁 Terminar sesión</button></div></div>'+
+  var o = ov(); o.innerHTML = '<div class="top"><div><div class="mono">Sesión presencial · <span id="sesHora"></span> · <span id="sesWake"></span></div><b style="font-size:17px">⏱ <span id="sesDur">0:00</span></b></div><div style="display:flex;gap:8px"><button class="b2" id="sm">Salir</button><button class="b2" id="sf" style="border-color:#E8C15C;color:#E8C15C">🏁 Terminar sesión</button></div></div>'+
    '<div class="tabs">'+S.P.map(function(P,n){ return '<button data-t="'+n+'" class="'+(n===S.activo?'on':'')+'">'+esc(P.name.split(' ')[0])+'</button>'; }).join('')+'</div>'+
    '<div class="grid">'+S.P.map(function(P,n){ return '<div class="sc'+(n===S.activo?'':' oculta')+'" data-p="'+n+'"></div>'; }).join('')+'</div>';
   q('#sm',o).onclick = function(){ if(confirm('¿Salir? La sesión queda guardada y puedes reanudarla (no se descuenta nada).')) cerrarOv(); };
   q('#sf',o).onclick = terminar;
   qa('.tabs button',o).forEach(function(b){ b.onclick = function(){ S.activo = +b.dataset.t; qa('.tabs button',o).forEach(function(x){ x.classList.toggle('on', x===b); }); qa('.sc',o).forEach(function(c){ c.classList.toggle('oculta', +c.dataset.p!==S.activo); }); }; });
-  S.P.forEach(pintar);
+  S.P.forEach(pintar); avisoWake();
  }
  function resumen(){
   var o = ov(); if(!o) return;
@@ -251,7 +259,7 @@
    if(!P.restEnd){ c.textContent = '—'; c.className = 'rest'; return; }
    var rem = P.restEnd-Date.now();
    if(rem > 0){ c.textContent = mmss(rem); c.className = 'rest'; }
-   else { c.textContent = '¡Lista!'; c.className = 'rest ok'; if(!P.beeped){ P.beeped = true; beep(P.slot===1); var cc = q('.sc[data-p="'+P.slot+'"]',o); if(cc) cc.classList.add('lista'); resumen(); } }
+   else { c.textContent = '¡Lista!'; c.className = 'rest ok'; if(!P.beeped){ P.beeped = true; beep(P.slot===1); if(document.hidden) avisar(P); var cc = q('.sc[data-p="'+P.slot+'"]',o); if(cc) cc.classList.add('lista'); resumen(); } }
   });
  }
  function pintar(P){
@@ -340,6 +348,7 @@
   b.onclick = function(){ ac = ac || null; try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume && ac.resume(); }catch(e){} if(!ov()) setup(); };
   document.body.appendChild(b);
  }
+ document.addEventListener('visibilitychange', function(){ if(!S) return; if(!document.hidden){ pedirWake(); S.P.forEach(function(P){ if(P.restEnd && Date.now()>=P.restEnd && !P.beeped){ P.beeped = true; beep(P.slot===1); } }); reloj(); } });
  document.addEventListener('click', delegar); document.addEventListener('change', cambios); document.addEventListener('input', cambios);
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fab); else fab();
  window.ppcSesionCoach = {abrir:setup};
