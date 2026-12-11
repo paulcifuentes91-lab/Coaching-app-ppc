@@ -40,6 +40,13 @@ const { initializeApp, cert } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 const SEG = require('./seguimiento-lib');
+// privado/{id} (estado pausa/inactivo, etc.). Se llena solo cuando alguna regla lo necesita
+// en esta corrida (ver cargarPrivadoSiHaceFalta), para no sumar lecturas cada 30 min.
+let PRIV = null;
+function enPausa(id) {
+  const e = PRIV && PRIV[id] && PRIV[id].contacto && PRIV[id].contacto.estado;
+  return e === 'pausa' || e === 'inactivo' || e === 'inactiva';
+}
 
 const DRY_RUN = process.env.DRY_RUN === 'true';
 // Solo para pruebas manuales (workflow_dispatch) - salta el filtro de
@@ -355,7 +362,8 @@ const REGLAS = [
     id: 'renovacion',
     horas: ['10:00'],
     urlFija: `${BASE_URL}/precios.html`,
-    condicion: (data, tz, ahora) => {
+    condicion: (data, tz, ahora, id) => {
+      if (enPausa(id)) return false; // atleta en pausa/inactivo (estado en privado/{id}): no se le cobra
       const d = SEG.diasParaVencer(data, tz, ahora);
       return (d === 7 || d === 3 || d === 1 || d === 0) ? { dias: d } : false;
     },
@@ -429,8 +437,7 @@ const REGLAS = [
         const evaluados = [];
         let cumplen = 0, total = 0;
         // estado (pausa/inactivo) vive en privado/{id}: se lee solo aqui, una vez al dia
-        const PRIV = {};
-        try { (await db.collection('privado').get()).forEach(x => { PRIV[x.id] = x.data(); }); } catch (e) { console.error('COACH resumen: no pude leer privado -', e.message); }
+        try { if (!PRIV) { PRIV = {}; (await db.collection('privado').get()).forEach(x => { PRIV[x.id] = x.data(); }); } } catch (e) { console.error('COACH resumen: no pude leer privado -', e.message); }
         for (const doc of snap.docs) {
           if (doc.id.startsWith('_')) continue;
           const d = doc.data();
@@ -454,6 +461,18 @@ const REGLAS = [
       }
     } catch (err) { console.error('COACH resumen: ERROR -', err.message); }
   }
+
+  // Aviso de renovacion: si a alguien le toca ahora (10:00 local, a 7/3/1/0 dias), leer privado una vez
+  // para saber quien esta en pausa.
+  try {
+    const toca = snap.docs.some(doc => {
+      if (doc.id.startsWith('_')) return false;
+      const d = doc.data(), tz = (d.contacto && d.contacto.zonaHoraria) || 'America/Santiago';
+      if (!TEST_SEND && !horaObjetivoEnVentana(localTimeStr(tz, ahora), ['10:00'])) return false;
+      return [7, 3, 1, 0].includes(SEG.diasParaVencer(d, tz, ahora));
+    });
+    if (toca && !PRIV) { PRIV = {}; (await db.collection('privado').get()).forEach(x => { PRIV[x.id] = x.data(); }); }
+  } catch (e) { console.error('renovacion: no pude leer privado -', e.message); }
 
   for (const doc of snap.docs) {
     if (doc.id.startsWith('_')) continue;
