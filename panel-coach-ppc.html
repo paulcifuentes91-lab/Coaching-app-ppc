@@ -6442,6 +6442,7 @@ document.addEventListener("click", function(e){
 })();
 </script>
 
+<script src="ppc-incluye.js?v=1"></script>
 <script id="ppcTarifas">
 (function(){
   /* Tarifas oficiales (CLP). Mantener igual que precios.html */
@@ -6462,7 +6463,7 @@ document.addEventListener("click", function(e){
     modo = modo || TAB;
     var t;
     if(modo==="presencial"){
-      t = "*Entrenamiento presencial · Pro Performance Coach*\n\n";
+      t = "*Entrenamiento presencial · Pro Performance Coach*\n"+(window.PPC_INCLUYE?"_"+PPC_INCLUYE.presencial.corto+"_\n":"")+"\n";
       t += "*A domicilio (por mes)*\n"+DOM.map(function(x){return "• "+x[0]+": "+clp(x[1]);}).join("\n")+"\n\n";
       t += "*En gimnasio (por mes)*\n"+GYM.map(function(x){return "• "+x[0]+": "+clp(x[1]);}).join("\n")+"\n\n";
       t += "Valores y cómo contratar: "+URL_PRES+"\nCoordinamos horarios y lugar por WhatsApp.";
@@ -6471,6 +6472,7 @@ document.addEventListener("click", function(e){
     t = "*Asesoría online · Pro Performance Coach*\n\n";
     ONL.forEach(function(p){
       t += "*"+p[0]+"* ("+p[3]+")\n";
+      if(window.PPC_INCLUYE && PPC_INCLUYE.online[p[1]]) t += "_"+PPC_INCLUYE.online[p[1]].corto+"_\n";
       Object.keys(CNOM).forEach(function(c){ t += "• "+CNOM[c]+": "+clp(p[2][c])+(CICLO[c]>1?" ("+clp(p[2][c]/CICLO[c])+"/mes)":"")+"\n"; });
       t += "\n";
     });
@@ -6482,13 +6484,17 @@ document.addEventListener("click", function(e){
   }
   function tablaPrecios(modo){
     if(modo==="presencial"){
-      return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">'+filasPres("A domicilio",DOM)+filasPres("En gimnasio",GYM)+'</div>'+
+      return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">'+filasPres("A domicilio",DOM)+filasPres("En gimnasio",GYM)+'</div>'+incPanel(["domicilio","gimnasio"],["A domicilio","En gimnasio"])+
         '<div style="font-size:12px;opacity:.7;margin-top:8px">Valores por mes · horarios y lugar se coordinan por WhatsApp.</div>';
     }
     var h = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:var(--gris,#A3A8B0);text-align:right"><th style="text-align:left;padding:6px 4px">Online</th><th>Mensual</th><th>Trim.</th><th>Sem.</th><th>Anual</th></tr>';
     ONL.forEach(function(p){ h += '<tr style="border-top:1px solid var(--borde,#2D3138)"><td style="padding:8px 4px"><b>'+(p[1]==="basica"?"Básica":"Avanzada")+'</b></td>'+
       ["m","t","s","a"].map(function(c){return '<td style="text-align:right;padding:8px 3px;white-space:nowrap;font-size:12px">'+clp(p[2][c])+'</td>';}).join("")+'</tr>'; });
-    return h+'</table></div>';
+    return h+'</table></div>'+incPanel(["basica","avanzada"],["Básica","Avanzada"]);
+  }
+  function incPanel(claves, nombres){
+    if(!window.PPC_INCLUYE) return '';
+    return '<div style="margin-top:10px;font-size:12.5px"><b>Qué incluye</b>'+claves.map(function(k,i){ return '<div style="margin-top:6px"><span style="color:var(--gold,#E8C15C)">'+nombres[i]+'</span><ul style="margin:3px 0 0;padding-left:18px;opacity:.9">'+PPC_INCLUYE.items(k).map(function(x){return '<li>'+esc2(x)+'</li>';}).join('')+'</ul></div>'; }).join('')+'</div>';
   }
   function btnTab(id, txt, on){ return '<button class="add" id="'+id+'" style="flex:1;'+(on?'border-color:var(--gold,#E8C15C);color:var(--gold,#E8C15C)':'opacity:.7')+'">'+txt+'</button>'; }
   function barraTab(){ return btnTab("trfTabOnline","Online",TAB==="online")+btnTab("trfTabPres","Presencial",TAB==="presencial"); }
@@ -6510,6 +6516,7 @@ document.addEventListener("click", function(e){
       '<input class="in" id="cotWa" type="tel" placeholder="WhatsApp (ej. 9 1234 5678) — opcional">'+
       '<select class="in" id="cotMod"><option value="online">Modalidad: Online</option><option value="presencial">Modalidad: Presencial</option></select>'+
       '<select class="in" id="cotServ">'+opcionesCot("online")+'</select>'+
+      '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cotInc" checked> Incluir el detalle de lo que incluye el servicio</label>'+
       '<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="cotTabla"> Incluir también las otras opciones de esta modalidad</label>'+
       '<div id="cotVista" style="white-space:pre-wrap;font-size:12.5px;background:var(--surface-2,#1F2227);border-radius:10px;padding:10px;max-height:190px;overflow:auto"></div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="add" id="cotEnviar">Enviar por WhatsApp</button><button class="add" id="cotCopiar">Copiar cotización</button></div>'+
@@ -6543,6 +6550,8 @@ document.addEventListener("click", function(e){
     t += "*"+s.n+"*\n";
     t += "Valor: *"+clp(s.total)+"*"+(s.meses>1?" ("+clp(s.mes)+" al mes"+(s.ahorro>0?", ahorras "+s.ahorro+"%":"")+")":" al mes")+"\n";
     if(s.desc) t += s.desc+"\n";
+    var cinc = document.getElementById("cotInc");
+    if(!cinc || cinc.checked){ var ik = claveInc(s); var tx = window.PPC_INCLUYE && ik ? PPC_INCLUYE.texto(ik) : ""; if(tx) t += "\n"+tx+"\n"; }
     var chk = document.getElementById("cotTabla");
     if(chk && chk.checked){
       var otras = textoWA(s.mod).replace(/\n\nTodos los valores[\s\S]*$/,"").replace(/\n\nValores y cómo contratar[\s\S]*$/,"");
@@ -6551,6 +6560,11 @@ document.addEventListener("click", function(e){
     if(s.mod==="online") t += "\nPuedes ver todos los planes online aquí: "+URL_PRECIOS+"\n¿Te resuelvo alguna duda? 💪";
     else t += "\nPuedes ver los valores presenciales aquí: "+URL_PRES+"\nCoordinamos horarios y lugar por WhatsApp. ¿Te resuelvo alguna duda? 💪";
     return t;
+  }
+  function claveInc(s){
+    if(!s) return "";
+    if(s.mod==="online") return s.k.split("-")[0];
+    return s.lugar==="A domicilio" ? "domicilio" : "gimnasio";
   }
   function fonoCot(){
     var d = (document.getElementById("cotWa")||{value:""}).value.replace(/\D/g,"");

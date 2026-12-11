@@ -54,6 +54,11 @@
   .rows .p{font-family:Oswald,sans-serif;font-size:21px;color:var(--accent);white-space:nowrap}
   .rows a{margin-left:8px;color:#25D366;font-weight:600;font-size:13px;text-decoration:none;border:1px solid #25D366;padding:6px 10px;border-radius:9px}
   .right{display:flex;align-items:center}
+  .inc{list-style:none;margin:0 0 14px;padding:0}
+  .inc li{position:relative;padding:5px 0 5px 22px;font-size:13.5px;border-top:1px solid var(--border)}
+  .inc li:first-child{border-top:0}
+  .inc li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+  .inc-t{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px}
   .note{color:var(--muted);font-size:12.5px;text-align:center;margin:18px 4px 0}
   .contact{text-align:center;margin-top:22px}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
@@ -72,12 +77,14 @@
       <span class="tag">Mensual</span>
       <h2>A domicilio</h2>
       <p class="for">Entrenamiento presencial en tu domicilio.</p>
+      <div id="inc-dom"></div>
       <ul class="rows" id="rows-dom"></ul>
     </div>
     <div class="card">
       <span class="tag">Mensual</span>
       <h2>En gimnasio</h2>
       <p class="for">Sesiones presenciales en gimnasio.</p>
+      <div id="inc-gym"></div>
       <ul class="rows" id="rows-gym"></ul>
     </div>
     <p class="note">Los valores presenciales son por mes. Coordinamos horarios y lugar por WhatsApp.</p>
@@ -90,6 +97,7 @@
   <footer>© Pro Performance Coach · Mentalidad Primero</footer>
 </div>
 
+<script src="ppc-incluye.js?v=1"></script>
 <script>
 /* ═════════ CONFIGURACIÓN ═════════ */
 const WHATSAPP = "56940104452";
@@ -118,6 +126,7 @@ function pintarFilas(id, lista, pref, lugar){
   }).join("");
 }
 document.getElementById("waGeneral").href = wa("Hola Paul, quiero más información sobre el entrenamiento presencial.");
+if(window.PPC_INCLUYE){ document.getElementById("inc-dom").innerHTML='<div class="inc-t">Qué incluye</div>'+PPC_INCLUYE.html("domicilio"); document.getElementById("inc-gym").innerHTML='<div class="inc-t">Qué incluye</div>'+PPC_INCLUYE.html("gimnasio"); }
 pintarFilas("rows-dom", DOMICILIO, "dom", "a domicilio");
 pintarFilas("rows-gym", GIMNASIO, "gym", "en gimnasio");
 </script>

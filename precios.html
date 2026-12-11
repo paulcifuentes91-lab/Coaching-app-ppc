@@ -54,6 +54,11 @@
   .rows .p{font-family:Oswald,sans-serif;font-size:21px;color:var(--accent);white-space:nowrap}
   .rows a{margin-left:8px;color:#25D366;font-weight:600;font-size:13px;text-decoration:none;border:1px solid #25D366;padding:6px 10px;border-radius:9px}
   .right{display:flex;align-items:center}
+  .inc{list-style:none;margin:0 0 16px;padding:0}
+  .inc li{position:relative;padding:5px 0 5px 22px;font-size:13.5px;border-top:1px solid var(--border)}
+  .inc li:first-child{border-top:0}
+  .inc li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
+  .inc-t{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px}
   .note{color:var(--muted);font-size:12.5px;text-align:center;margin:18px 4px 0}
   .contact{text-align:center;margin-top:22px}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
@@ -82,6 +87,7 @@
   <footer>© Pro Performance Coach · Mentalidad Primero</footer>
 </div>
 
+<script src="ppc-incluye.js?v=1"></script>
 <script>
 /* ═════════ CONFIGURACIÓN ═════════ */
 const WHATSAPP = "56940104452";
@@ -130,6 +136,7 @@ function pintarOnline(){
       '<h2>'+p.nombre+'</h2><p class="for">'+p.para+'</p>'+
       '<div class="price"><b>'+CLP(total)+'</b><span>'+(m===1?"por mes":"por "+(m===12?"año":m+" meses"))+'</span></div>'+
       '<div class="eq">'+(m>1?CLP(porMes)+' al mes'+(d>0?' · <em>ahorras '+d+'%</em>':''):'Pago mes a mes')+'</div>'+
+      (window.PPC_INCLUYE?'<div class="inc-t">Qué incluye</div>'+PPC_INCLUYE.html(k):'')+
       btns(k+"-"+ciclo, "Hola Paul, me interesa la "+p.nombre+" (plan "+CICLOS[ciclo].n.toLowerCase()+", "+CLP(total)+").");
   });
 }
