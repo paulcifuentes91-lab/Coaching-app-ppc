@@ -59,6 +59,17 @@
   .inc li:first-child{border-top:0}
   .inc li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}
   .inc-t{font:600 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px}
+  .opts{margin:0 0 6px;padding:0;list-style:none}
+  .opts li{border-top:1px solid var(--border);padding:12px 0}
+  .opts li:first-child{border-top:0;padding-top:4px}
+  .opt-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .opt-n{font-weight:600}
+  .opt-n em{font-style:normal;color:var(--ok);font-size:12px;font-weight:600;margin-left:6px}
+  .opt-p{font-family:Oswald,sans-serif;font-size:24px;color:var(--accent);white-space:nowrap}
+  .opt-s{color:var(--muted);font-size:12.5px;margin:1px 0 8px}
+  .opts .btns{grid-template-columns:1fr 1fr}
+  .opts .btn{padding:10px 8px;font-size:13.5px}
+  .opts .btns:has(> :only-child){grid-template-columns:1fr}
   .note{color:var(--muted);font-size:12.5px;text-align:center;margin:18px 4px 0}
   .contact{text-align:center;margin-top:22px}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
@@ -74,16 +85,14 @@
 
   <!-- ONLINE -->
   <section class="panel on" id="p-online">
-    <div class="cycles" id="cycles"></div>
-
-    <div class="card" id="card-basica"></div>
-    <div class="card star" id="card-avanzada"></div>
+    <div class="seg" id="planTabs" role="tablist"></div>
+    <div class="card" id="planCard"></div>
   </section>
 
   <div class="contact">
     <a class="btn ghost" id="waGeneral" href="#">¿Dudas? Escríbeme por WhatsApp</a>
   </div>
-  <p class="note">Valores en pesos chilenos (CLP). Elige el ciclo que más te acomode: mientras más largo, menor el valor mensual.</p>
+  <p class="note">Valores en pesos chilenos (CLP). Elige la asesoría y el ciclo que más te acomode: mientras más largo, menor el valor mensual.</p>
   <footer>© Pro Performance Coach · Mentalidad Primero</footer>
 </div>
 
@@ -121,31 +130,32 @@ function btns(clave, texto){
   h += '<a class="btn wa" href="'+wa(texto)+'" target="_blank" rel="noopener">'+(PAGO[clave]?"Consultar por WhatsApp":"Contratar por WhatsApp")+'</a>';
   return '<div class="btns">'+h+'</div>';
 }
-function pintarCiclos(){
-  document.getElementById("cycles").innerHTML = Object.keys(CICLOS).map(c=>{
-    const d = Math.max(descuento(ONLINE.basica,c), descuento(ONLINE.avanzada,c));
-    return '<button data-c="'+c+'" class="'+(c===ciclo?"on":"")+'">'+CICLOS[c].n+'<small>'+(d>0?"hasta −"+d+"%":"")+'</small></button>';
-  }).join("");
+let planSel = "basica";
+function pintarTabs(){
+  document.getElementById("planTabs").innerHTML = [["basica","Básica"],["avanzada","Avanzada"]].map(([k,n])=>
+    '<button role="tab" data-p="'+k+'" class="'+(k===planSel?"on":"")+'">'+n+'</button>').join("");
 }
 function pintarOnline(){
-  [["basica","card-basica"],["avanzada","card-avanzada"]].forEach(([k,id])=>{
-    const p = ONLINE[k], total = p.precios[ciclo], m = CICLOS[ciclo].m, d = descuento(p,ciclo);
-    const porMes = total/m;
-    document.getElementById(id).innerHTML =
-      (p.star?'<span class="tag">Performance</span>':'<span class="tag">Online</span>')+
-      '<h2>'+p.nombre+'</h2><p class="for">'+p.para+'</p>'+
-      '<div class="price"><b>'+CLP(total)+'</b><span>'+(m===1?"por mes":"por "+(m===12?"año":m+" meses"))+'</span></div>'+
-      '<div class="eq">'+(m>1?CLP(porMes)+' al mes'+(d>0?' · <em>ahorras '+d+'%</em>':''):'Pago mes a mes')+'</div>'+
-      (window.PPC_INCLUYE?'<div class="inc-t">Qué incluye</div>'+PPC_INCLUYE.html(k):'')+
-      btns(k+"-"+ciclo, "Hola Paul, me interesa la "+p.nombre+" (plan "+CICLOS[ciclo].n.toLowerCase()+", "+CLP(total)+").");
-  });
+  const p = ONLINE[planSel];
+  const opciones = Object.keys(CICLOS).map(c=>{
+    const total = p.precios[c], m = CICLOS[c].m, d = descuento(p,c);
+    return '<li><div class="opt-h"><span class="opt-n">'+CICLOS[c].n+(d>0?'<em>ahorras '+d+'%</em>':'')+'</span><span class="opt-p">'+CLP(total)+'</span></div>'+
+      '<div class="opt-s">'+(m===1?"Pago mes a mes":CLP(total/m)+" al mes · pago por "+(m===12?"año":m+" meses"))+'</div>'+
+      btns(planSel+"-"+c, "Hola Paul, me interesa la "+p.nombre+" (plan "+CICLOS[c].n.toLowerCase()+", "+CLP(total)+").")+'</li>';
+  }).join("");
+  document.getElementById("planCard").className = "card"+(p.star?" star":"");
+  document.getElementById("planCard").innerHTML =
+    (p.star?'<span class="tag">Performance</span>':'<span class="tag">Online</span>')+
+    '<h2>'+p.nombre+'</h2><p class="for">'+p.para+'</p>'+
+    (window.PPC_INCLUYE?'<div class="inc-t">Qué incluye</div>'+PPC_INCLUYE.html(planSel):'')+
+    '<div class="inc-t" style="margin-top:14px">Elige tu plan</div><ul class="opts">'+opciones+'</ul>';
 }
-document.getElementById("cycles").addEventListener("click",e=>{
-  const b = e.target.closest("button[data-c]"); if(!b) return;
-  ciclo = b.dataset.c; pintarCiclos(); pintarOnline();
+document.getElementById("planTabs").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-p]"); if(!b) return;
+  planSel = b.dataset.p; pintarTabs(); pintarOnline();
 });
 document.getElementById("waGeneral").href = wa("Hola Paul, quiero más información sobre tus planes.");
-pintarCiclos(); pintarOnline();
+pintarTabs(); pintarOnline();
 </script>
 </body>
 </html>
