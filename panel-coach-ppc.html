@@ -648,6 +648,7 @@ border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--mu);line-heigh
   <details class="sec" id="acAtencion" open>
    <summary class="st">Necesita tu atención <span class="acnt" id="cntAtencion"></span></summary>
    <div id="homeAtencion"></div>
+   <div id="homeCumplSemana" class="hvacio" style="margin-top:6px"></div>
   </details>
   <details class="sec" id="acAnamnesis">
    <summary class="st">Anamnesis pendientes <span class="acnt" id="cntAnamnesis"></span></summary>
@@ -8177,4 +8178,36 @@ body:not([data-tab="mas"]) #vistaInicio .ppc-g-mas{display:none!important}
 
 </script>
 <script src="ppc-sesion.js?v=2"></script>
+<script id="ppcSeguimientoDiario">
+/* ═══════════ Cumplimiento semanal + enlace desde el resumen diario (push) ═══════════ */
+(function(){
+  const _hoy = ()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const _dif = (a,b)=>{ const x=a.split("-").map(Number), y=b.split("-").map(Number); return Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/86400000); };
+  const _e = t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const _n1 = a=>(a.n||"").split(" ")[0];
+  function fechasEntreno(d){
+    const out = new Set(), re = /^\d{4}-\d{2}-\d{2}$/;
+    Object.keys((d&&d.trainingChecks)||{}).forEach(k=>{ const f=String(k).slice(0,10); if(re.test(f) && d.trainingChecks[k]) out.add(f); });
+    Object.keys((d&&d.setProgress)||{}).forEach(k=>{ const f=String(k).slice(0,10); if(re.test(f) && d.setProgress[k]>0) out.add(f); });
+    return out;
+  }
+  function pintarSemana(){
+    const el = document.getElementById("homeCumplSemana"); if(!el || typeof HOME==="undefined" || !HOME.datos) return;
+    const hoy = _hoy(); let total = 0, cumplen = 0; const bajos = [];
+    ATLETAS.forEach(a=>{
+      if(a.estado==="pausa") return;
+      if(a.ini_f && a.ini_f > hoy) return;
+      const d = HOME.datos[a.id]; if(!d) return;
+      const dias = d.plan && Array.isArray(d.plan.days) ? d.plan.days.length : 0; if(!dias) return;
+      const obj = Math.min(dias,7);
+      const n = [...fechasEntreno(d)].filter(f=>{ const k=_dif(f,hoy); return k>=0 && k<7; }).length;
+      total++; if(n/obj >= 0.7) cumplen++; else bajos.push(`${_n1(a)} ${n}/${obj}`);
+    });
+    el.innerHTML = total ? `Últimos 7 días: <b>${cumplen} de ${total}</b> atletas cumplen ≥70 % de sus entrenos.` + (bajos.length ? ` <span style="opacity:.75">Por debajo: ${_e(bajos.slice(0,8).join(" · "))}${bajos.length>8?" …":""}</span>` : "") : "";
+  }
+  const prev = window.ppcExtrasHome;
+  window.ppcExtrasHome = function(){ try{ if(prev) prev(); }catch(e){} try{ pintarSemana(); }catch(e){ console.error(e); }
+    if(location.hash==="#seguimiento" && !window.__segAbierto){ window.__segAbierto = true; const ac=document.getElementById("acAtencion"); if(ac){ ac.open=true; ac.scrollIntoView({block:"start"}); } } };
+})();
+</script>
 </body></html>

@@ -39,6 +39,7 @@
 const { initializeApp, cert } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
+const SEG = require('./seguimiento-lib');
 
 const DRY_RUN = process.env.DRY_RUN === 'true';
 // Solo para pruebas manuales (workflow_dispatch) - salta el filtro de
@@ -347,6 +348,25 @@ const REGLAS = [
       title: '📅 Chequeo mañana',
       body: 'No olvides tus fotos y medidas para tu chequeo de mañana'
     })
+  },
+  {
+    /* Aviso de renovacion al atleta: 7, 3, 1 dias antes del vencimiento y el mismo dia (plan.accessExpiresAt).
+       Lleva a la pagina de precios (alli van los botones de pago). Una vez por dia y por hora gracias a recordatoriosEnviados. */
+    id: 'renovacion',
+    horas: ['10:00'],
+    urlFija: `${BASE_URL}/precios.html`,
+    condicion: (data, tz, ahora) => {
+      const d = SEG.diasParaVencer(data, tz, ahora);
+      return (d === 7 || d === 3 || d === 1 || d === 0) ? { dias: d } : false;
+    },
+    armar: (ctx) => {
+      if (!ctx || ctx.dias === undefined) return { title: '⏰ Tu plan vence pronto', body: 'Renueva para seguir entrenando sin interrupciones. Toca para ver las opciones.' };
+      const d = ctx.dias;
+      return {
+        title: d === 0 ? '⏰ Tu plan vence hoy' : `⏰ Tu plan vence en ${d} día${d === 1 ? '' : 's'}`,
+        body: 'Renueva para seguir entrenando sin interrupciones. Toca para ver las opciones.'
+      };
+    }
   }
 ];
 
@@ -392,6 +412,47 @@ const REGLAS = [
         for (const n of nuevos) await n.ref.set({ avisoChequeo: { ultimaFecha: n.e.date, fecha: n.e.date, peso: typeof n.e.weight === 'number' ? n.e.weight : null, grasa: typeof n.e.bodyFatPct === 'number' ? n.e.bodyFatPct : null, visto: false } }, { merge: true });
       }
     }
+  }
+
+  /* ── Resumen diario al coach: "a quien escribirle hoy" ──
+     A las 08:30 (hora de Chile) un solo push con los atletas que necesitan seguimiento (sin actividad, plan por vencer,
+     chequeo cercano, senales de cuidado). Los lunes agrega el cumplimiento de la semana. Solo cuenta, no escribe nada
+     en los atletas; deduplica con athletes/_coach.resumenEnviado. Si no hay nada que avisar, no manda push. */
+  if (!TEST_ATHLETE) {
+    try {
+      const TZ_COACH = 'America/Santiago';
+      const horaC = localTimeStr(TZ_COACH, ahora), fechaC = localDateStr(TZ_COACH, ahora);
+      const objetivo = TEST_SEND ? '08:30' : horaObjetivoEnVentana(horaC, ['08:30']);
+      const coachDoc = snap.docs.find(x => x.id === '_coach');
+      const yaEnviado = coachDoc && coachDoc.data().resumenEnviado === fechaC;
+      if (objetivo && !yaEnviado) {
+        const evaluados = [];
+        let cumplen = 0, total = 0;
+        // estado (pausa/inactivo) vive en privado/{id}: se lee solo aqui, una vez al dia
+        const PRIV = {};
+        try { (await db.collection('privado').get()).forEach(x => { PRIV[x.id] = x.data(); }); } catch (e) { console.error('COACH resumen: no pude leer privado -', e.message); }
+        for (const doc of snap.docs) {
+          if (doc.id.startsWith('_')) continue;
+          const d = doc.data();
+          if (!d.plan) continue;
+          const ev = SEG.evaluarAtleta(doc.id, d, PRIV[doc.id] || null, ahora);
+          if (!ev) continue;
+          evaluados.push(ev);
+          const c = SEG.cumplimientoSemana(d, ahora);
+          if (c) { total++; if (c.entrenos / c.objetivo >= 0.7) cumplen++; }
+        }
+        const msg = SEG.armarResumenCoach(evaluados, { lunes: SEG.esLunes(TZ_COACH, ahora), semana: { cumplen, total } });
+        const tokens = (coachDoc && coachDoc.data().fcmTokens) || [];
+        if (!msg) console.log('COACH resumen: nada que avisar hoy');
+        else if (DRY_RUN) console.log(`[DRY RUN] COACH resumen: "${msg.title}" a ${tokens.length} token(s) (el detalle no se imprime: el log de Actions es publico)`);
+        else if (!tokens.length) console.log('COACH resumen: sin telefono registrado');
+        else {
+          const resp = await messaging.sendEachForMulticast({ tokens, data: { title: msg.title, body: msg.body, icon: `${BASE_URL}/icons/icon-192.png`, url: `${BASE_URL}/panel-coach-ppc.html#seguimiento` } });
+          await coachDoc.ref.set({ resumenEnviado: fechaC }, { merge: true });
+          console.log(`COACH resumen: push a ${resp.successCount}/${tokens.length} dispositivo(s)`);
+        }
+      }
+    } catch (err) { console.error('COACH resumen: ERROR -', err.message); }
   }
 
   for (const doc of snap.docs) {
@@ -453,6 +514,7 @@ const REGLAS = [
         ]);
       }
 
+      if (regla.urlFija) { payloadData.url = regla.urlFija; payloadData.icon = `${BASE_URL}/icons/icon-192.png`; }
       try {
         const resp = await messaging.sendEachForMulticast({ tokens, data: payloadData });
         enviados++;
