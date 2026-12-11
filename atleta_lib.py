@@ -142,7 +142,9 @@ def dar_de_alta(nombre, categoria, estatura, whatsapp, exportado):
         "ini": "".join(p[0] for p in nombre.split()[:2]).upper(),
         "n": nombre, "cat": categoria or "Sin categoría", "fed": "Sin federación",
         "tz": exportado.get("tz", "America/Santiago"),
-        "est": estatura or "", "wa": whatsapp or "",
+        # WhatsApp / estatura NO se escriben en el HTML (es público): se ingresan en la
+        # ficha del panel y quedan en privado/{id} (ver ppc-privado.js).
+        "est": "", "wa": "",
         "ini_f": exportado.get("startDate", ""), "sem": 4,
         "chk": exportado.get("checkDate", ""), "vence": exportado.get("accessExpiresAt", ""),
         "estado": "activo", "e": "ok", "nota": "",

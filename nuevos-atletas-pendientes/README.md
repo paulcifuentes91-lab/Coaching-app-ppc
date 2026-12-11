@@ -1,7 +1,7 @@
 # Alta de atleta nuevo — automática
 
 Esta carpeta es un "buzón": lo que subas aquí se procesa solo y desaparece
-(se mueve a `procesados/`). No hace falta computador ni instalar nada — se
+(se borra del repo una vez procesado). No hace falta computador ni instalar nada — se
 puede hacer completo desde el celular, con la app de GitHub o el navegador.
 
 ## Pasos
@@ -31,7 +31,7 @@ puede hacer completo desde el celular, con la app de GitHub o el navegador.
    - sube todo junto a `main`.
 
    Puedes verlo correr en la pestaña **Actions** del repo ("Alta de atleta
-   nuevo"). Si el archivo se movió a `procesados/`, salió bien.
+   nuevo"). Si el archivo desapareció de la carpeta, salió bien.
 
 5. Categoría, estatura y WhatsApp quedan vacíos por defecto — complétalos
    cuando quieras directamente en el panel, igual que con cualquier otro dato

@@ -9,3 +9,10 @@ preview-*.html
 panel-admin-v1.html
 __pycache__/
 *.pyc
+# Versiones viejas/archivadas de planes: traen datos de atletas, no deben publicarse
+*-VIEJO.html
+*-ARCHIVADO.html
+# Informes de auditoría (locales)
+auditoria/
+# JSON de altas ya procesadas
+nuevos-atletas-pendientes/procesados/

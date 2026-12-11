@@ -229,10 +229,12 @@ async function enviar(){
   datos._nuevo = true;
  }
  try{
-  await db.collection("athletes").doc(destino).set(
-   ES_NUEVO ? {anamnesis:datos, esProspecto:true, creado:new Date().toISOString(),
-               contacto:{nombre:datos.nombre||"", pais:datos.pais||"", ciudad:datos.ciudad||""}}
+  /* Las respuestas (datos de salud) van a privado/{id}: solo el coach puede leerlas.
+     El doc público athletes/{id} del prospecto lleva solo la marca para que el panel lo liste. */
+  await db.collection("privado").doc(destino).set(
+   ES_NUEVO ? {anamnesis:datos, contacto:{nombre:datos.nombre||"", pais:datos.pais||"", ciudad:datos.ciudad||""}}
             : {anamnesis:datos}, {merge:true});
+  if(ES_NUEVO) await db.collection("athletes").doc(destino).set({esProspecto:true, creado:new Date().toISOString()}, {merge:true});
   document.getElementById("form").style.display="none";
   document.getElementById("nav").style.display="none";
   document.querySelector(".barra").style.display="none";

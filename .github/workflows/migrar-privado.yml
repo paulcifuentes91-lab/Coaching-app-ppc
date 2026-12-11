@@ -1,0 +1,47 @@
+name: Migrar datos privados (una vez)
+
+# Se corre SOLO a mano desde la pestaña "Actions" → "Run workflow".
+# Primero corre con "aplicar" desmarcado (simulación) y revisa el log:
+# solo muestra IDs y nombres de campos, nunca valores.
+on:
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: "Escribir en Firestore (si no se marca, solo simula)"
+        type: boolean
+        default: false
+      basura:
+        description: "Borrar también los documentos basura de init-athletes.js"
+        type: boolean
+        default: false
+      historial_commit:
+        description: "Commit con los HISTORICAL_ENTRIES originales (vacío = no sembrar historial)"
+        type: string
+        default: "82c473d"
+
+permissions:
+  contents: read
+
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --no-save firebase-admin
+      - name: Migrar
+        env:
+          FIREBASE_KEY: ${{ secrets.FIREBASE_KEY }}
+          APLICAR: ${{ inputs.aplicar }}
+          BASURA: ${{ inputs.basura }}
+          HIST_COMMIT: ${{ inputs.historial_commit }}
+        run: |
+          ARGS=""
+          if [ "$APLICAR" = "true" ]; then ARGS="$ARGS --aplicar"; fi
+          if [ "$BASURA" = "true" ]; then ARGS="$ARGS --basura"; fi
+          case "$HIST_COMMIT" in ""|*[!0-9a-f]*) ;; *) ARGS="$ARGS --historial=$HIST_COMMIT";; esac
+          node scripts/migrar-privado.js $ARGS

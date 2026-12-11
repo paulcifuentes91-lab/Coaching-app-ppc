@@ -6,7 +6,7 @@ USO (desde la carpeta del repo, ~/Coaching-app-ppc):
     python3 crear_atleta.py ~/Downloads/plan-nombre-del-atleta.json
 
 Qué hace:
-  1. Te pregunta nombre, categoría, estatura y WhatsApp
+  1. Te pregunta nombre y categoría (WhatsApp y estatura se ingresan después en el panel)
   2. Genera su id de panel (slug) y su id de Firestore
   3. Convierte el entrenamiento exportado al formato interno del panel
   4. Agrega el atleta al array ATLETAS, y sus entradas en FB_ID y APP_URL
@@ -39,8 +39,9 @@ def main():
         print("Necesito al menos el nombre. Cancelado.")
         sys.exit(1)
     categoria = input("Categoría (ej. Fitness, Classic Physique): ").strip() or "Sin categoría"
-    estatura = input("Estatura (ej. 1,75 m), deja vacío si no la tienes: ").strip()
-    whatsapp = input("WhatsApp (+56...), deja vacío si no lo tienes: ").strip()
+    # WhatsApp y estatura ya no se piden aquí: el panel es público y quedarían a la
+    # vista. Se ingresan después en la ficha del atleta en el panel (con sesión iniciada).
+    estatura, whatsapp = "", ""
 
     try:
         info = dar_de_alta(nombre, categoria, estatura, whatsapp, exportado)
@@ -53,6 +54,7 @@ def main():
     print("  Firestore / FB_ID:", info["fb_id_valor"])
     print("  App creada:", info["destino_app"])
     print("  Manifest creado:", info["manifest_nombre"])
+    print("  Recuerda: WhatsApp y estatura se ingresan en su ficha del panel (quedan privados).")
     print("")
     print("Sube todo con:")
     print("  git add panel-coach-ppc.html " + info["destino_app"] + " " + info["manifest_nombre"])

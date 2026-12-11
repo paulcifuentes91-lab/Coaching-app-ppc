@@ -518,113 +518,7 @@ const DEFAULT_PLAN = {
  "macros": {
   "kcal": 4356, "proteinG": 347, "carbG": 499, "fatG": 108
  },
- "supplementation": [
-  {
-   "moment": "Comida 1",
-   "items": [
-    [
-     "ZMA (zinc + magnesio + B6)",
-     "1 servicio"
-    ],
-    [
-     "Vitamina C",
-     "1000 mg"
-    ],
-    [
-     "Vitamina D3",
-     "5000 UI"
-    ],
-    [
-     "Vitamina E",
-     "400 UI"
-    ],
-    [
-     "Cardio Smile",
-     "1 servicio"
-    ],
-    [
-     "NAC 600 mg",
-     "1 servicio"
-    ],
-    [
-     "Ashwagandha",
-     "500 mg"
-    ]
-   ]
-  },
-  {
-   "moment": "Pre entreno",
-   "items": [
-    [
-     "Cafeína, energética o prework",
-     "200 mg según horario"
-    ]
-   ]
-  },
-  {
-   "moment": "Intra entreno · batido",
-   "items": [
-    [
-     "Agua",
-     "2000 ml"
-    ],
-    [
-     "Creatina monohidratada",
-     "10 g"
-    ],
-    [
-     "Carbo en polvo (zuko, gatorade, amilopectina)",
-     "60 g"
-    ],
-    [
-     "Sal marina",
-     "2 g"
-    ]
-   ]
-  },
-  {
-   "moment": "Antes de dormir",
-   "items": [
-    [
-     "Melatonina",
-     "3-5 mg"
-    ],
-    [
-     "NAC 600 mg",
-     "1 servicio"
-    ],
-    [
-     "Magnesio bisglicinato",
-     "200-300 mg"
-    ]
-   ]
-  },
-  {
-   "moment": "Química semanal",
-   "items": [
-    [
-     "Winstrol depot (aplicar separado)",
-     "1 ml interdiario"
-    ],
-    [
-     "Boldenona undecilenato",
-     "1 ml interdiario"
-    ],
-    [
-     "Enantato de testosterona",
-     "1 ml interdiario"
-    ],
-    [
-     "Clembuterol",
-     "0,4 mg ayunas y pre entreno"
-    ],
-    [
-     "Taxus o anastrozol",
-     "1 comprimido cada 4 días"
-    ]
-   ]
-  }
- ]
+ "supplementation": []
 };
 
 let activeView = 'feel';
@@ -676,7 +570,7 @@ let mealWindows = DEFAULT_PLAN.mealWindows;
 let MEAL_PLAN_MACROS = DEFAULT_PLAN.macros;
 let supplementation = DEFAULT_PLAN.supplementation;
 
-const HISTORICAL_ENTRIES = [{"date": "2026-04-07", "weight": 93.4, "waist": null, "arm": null, "thigh": null, "skinfolds": null, "bodyFatPct": null, "salud": null}, {"date": "2026-04-21", "weight": 91.0, "waist": null, "arm": null, "thigh": null, "skinfolds": null, "bodyFatPct": null, "salud": null}, {"date": "2026-05-05", "weight": 90.5, "waist": null, "arm": null, "thigh": null, "skinfolds": null, "bodyFatPct": null, "salud": null}, {"date": "2026-05-19", "weight": 90.6, "waist": null, "arm": null, "thigh": null, "skinfolds": null, "bodyFatPct": null, "salud": null}, {"date": "2026-06-02", "weight": 90.0, "waist": null, "arm": null, "thigh": null, "skinfolds": null, "bodyFatPct": null, "salud": null}, {"date": "2026-06-16", "weight": 89.0, "waist": null, "arm": null, "thigh": null, "skinfolds": null, "bodyFatPct": null, "salud": null}, {"date": "2026-07-07", "weight": 90.4, "waist": null, "arm": null, "thigh": null, "skinfolds": null, "bodyFatPct": null, "salud": null}]; // se construye desde su primer chequeo
+const HISTORICAL_ENTRIES = []; // historial de chequeos: vive en la nube (progressLog), no en el HTML público // se construye desde su primer chequeo
 
 /* ===== Conexión a Firebase (datos en la nube, accesibles desde cualquier dispositivo) ===== */
 const firebaseConfig = {

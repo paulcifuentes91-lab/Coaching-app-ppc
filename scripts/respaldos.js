@@ -18,7 +18,8 @@
 
    Para restaurar un atleta a mano: leer
    respaldos/{atletaId}/dias/{fecha}.snapshot y escribirlo de vuelta en
-   athletes/{atletaId} (reemplazando el doc completo, no merge). */
+   athletes/{atletaId} (reemplazando el doc completo, no merge); y .privado
+   (si no es null) en privado/{atletaId}. */
 
 const { initializeApp, cert } = require('firebase-admin/app');
 const { getFirestore, FieldPath } = require('firebase-admin/firestore');
@@ -39,6 +40,11 @@ function fechaCorte(){
 
 (async () => {
   const snap = await db.collection('athletes').get();
+  // Datos privados del coach (anamnesis, nota, contacto privado): van en el mismo
+  // respaldo diario de cada atleta, campo "privado".
+  const privSnap = await db.collection('privado').get();
+  const PRIV = {};
+  privSnap.forEach(d => { PRIV[d.id] = d.data(); });
   const fecha = hoyStr();
   const corte = fechaCorte();
   let respaldados = 0, podados = 0, errores = 0;
@@ -51,6 +57,7 @@ function fechaCorte(){
     try {
       await diasRef.doc(fecha).set({
         snapshot: data,
+        privado: PRIV[atletaId] || null,
         timestamp: new Date().toISOString(),
         tamañoBytes: Buffer.byteLength(JSON.stringify(data), 'utf8'),
       });

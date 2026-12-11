@@ -24,9 +24,11 @@ Deployment is GitHub Pages, served from this repo at `https://paulcifuentes91-la
 
 2. **Athlete plans — `plan-{athlete-id}.html`** (one file per athlete, e.g. `plan-nicole-jerez.html`, `plan-paul-cifuentes.html`). Each is a standalone PWA-style dashboard the athlete opens on their phone: training day view, nutrition/meal windows, progress photos/measurements, adherence charts. Each file hardcodes its own `ATHLETE_ID` constant that points at the Firestore doc under `athletes/{ATHLETE_ID}`. All plan files are generated from the same base template and are structurally near-identical — logic changes usually need to be replicated across all of them (see workflow below).
    - `plan-template-vacío.html` — the canonical empty template used for new athletes (training section stripped out, `ATHLETE_ID` set to the placeholder `'CAMBIAR-ESTE-ID'`).
-   - `plan-*-VIEJO.html` / `plan-*-ARCHIVADO.html` — retired/superseded versions kept for reference, not linked from anywhere live.
+   - `plan-*-VIEJO.html` / `plan-*-ARCHIVADO.html` — retired/superseded versions; gitignored (they contain athlete data and the repo is public), kept only locally.
 
-Other standalone pages: `anamnesis.html` / `anamnesis-form.html` (intake questionnaire), `pagina-precios.html` / `precios.html` (pricing pages), `panel-admin-firebase.html` (admin/Firebase inspection panel).
+Other standalone pages: `anamnesis.html` (intake questionnaire — writes to `privado/{id}`), `precios.html` / `precios-presencial.html` (pricing pages).
+
+**Privacy (repo and site are public):** never put athlete personal/health data (WhatsApp, notes, age, height, measurements, anamnesis, medication) in any HTML/JS/JSON file. Coach-only data lives in `privado/{id}` (readable only by the signed-in coach); `ppc-privado.js`, loaded right after `firebase-firestore-compat.js` in the panel, transparently splits reads/writes between `athletes/{id}` and `privado/{id}` (public `contacto` keys: `nombre`, `objetivoHeader`, `dietaTipo`, `sinGluten`, `zonaHoraria`). `HISTORICAL_ENTRIES` in plan files stays `[]` — check history lives in `progressLog` in the cloud.
 
 ## Firestore data shape
 
@@ -37,6 +39,7 @@ athletes/{ATHLETE_ID}
 ├── planHistory, pendingProposals, notifications, support
 ├── sesiones/{sesion-N}      # locked/completed session tracking (see bloqueo-sesiones.js)
 └── photos/                  # progress photo uploads
+privado/{ATHLETE_ID}         # coach-only: anamnesis, anamnesisRevisada(El), contacto.{whatsapp,nota,edad,sexo,estatura,pagos…}
 ```
 Athlete records also carry billing/plan-type fields (`plan`, `price`, `expiryDate`, `amountDue`, `paymentStatus`, `type: 'presencial'|'online'`) — see `init-athletes.js` for the shape.
 
@@ -57,6 +60,6 @@ Node/Firebase-Admin one-off scripts (require `firebase-key.json`, a gitignored s
 - **No build/lint/test tooling exists** (`package.json` only lists `firebase-admin` as a dependency, for the Node scripts above). Verify changes by opening the relevant HTML file directly in a browser.
 - Files are large single-file apps with inline `<style>` and `<script>` — search with `grep -n "function name"` rather than trying to read entire files (`panel-coach-ppc.html` alone is ~4500 lines / 600KB).
 - Because every `plan-*.html` was forked from the same template, a fix to shared logic (rendering, nutrition calc, adherence, etc.) typically needs to be **applied to every plan file**, not just one — check whether an edit is athlete-specific data or shared behavior before deciding scope.
-- `.gitignore` excludes `firebase-key.json`, `node_modules/`, `package-lock.json`, `*.VIEJO.html`, `create-*.py`, `generar-*.py`, `init-*.js`, `preview-*.html`, and `panel-admin-v1.html` — several of these (the `create-*`/`generar-*`/`init-*` scripts) exist locally but are intentionally not version-controlled.
+- `.gitignore` excludes `firebase-key.json`, `node_modules/`, `package-lock.json`, `*-VIEJO.html`, `*-ARCHIVADO.html`, `auditoria/`, `create-*.py`, `generar-*.py`, `init-*.js`, `preview-*.html`, and `panel-admin-v1.html` — several of these (the `create-*`/`generar-*`/`init-*` scripts) exist locally but are intentionally not version-controlled.
 - Commit messages and all in-app user-facing text are in Spanish (Chile) — match that convention.
 - `FB_CONFIG`'s `apiKey` is a public Firebase Web SDK key (safe to be client-side, access is controlled by Firestore security rules, not secrecy) — don't confuse it with `firebase-key.json`, which is a real service-account credential and must stay untracked.

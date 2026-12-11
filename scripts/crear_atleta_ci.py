@@ -6,15 +6,14 @@ usada por la GitHub Action "Alta de atleta nuevo" (.github/workflows/nuevo-atlet
 Escanea nuevos-atletas-pendientes/*.json. Por cada archivo encontrado:
   - El nombre del atleta es el nombre del archivo, sin el ".json"
     (ej. "Camila Rojas.json" -> nombre = "Camila Rojas").
-  - categoria / estatura / whatsapp son opcionales: si el JSON exportado trae
-    las claves "_categoria" / "_estatura" / "_whatsapp" (agregarlas a mano no
-    es obligatorio), se usan; si no, quedan vacías y el coach las completa
-    después a mano en el panel — no bloquean el alta.
+  - categoria es opcional (clave "_categoria" del JSON). Estatura y WhatsApp
+    ya NO se toman del JSON: el panel es público, asi que se completan despues
+    en la ficha del panel (quedan en privado/{id}).
   - Da de alta al atleta con atleta_lib.dar_de_alta (misma lógica que el
     script manual).
-  - Si todo sale bien, MUEVE el archivo procesado a
-    nuevos-atletas-pendientes/procesados/ (no lo borra, por si hay que
-    revisarlo despues).
+  - Si todo sale bien, BORRA el JSON procesado (trae nombre y plan del
+    atleta y el repo es publico; el plan ya queda en plan-{id}.html y en el
+    panel).
   - Si algo sale mal con un archivo, lo deja donde estaba y sigue con los
     demás - no aborta todo el lote por un archivo con problemas.
 
@@ -26,7 +25,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from atleta_lib import dar_de_alta, ErrorAltaAtleta
 
 PENDIENTES = "nuevos-atletas-pendientes"
-PROCESADOS = os.path.join(PENDIENTES, "procesados")
 
 
 def main():
@@ -42,7 +40,6 @@ def main():
         print("No hay archivos pendientes en " + PENDIENTES + ".")
         return
 
-    os.makedirs(PROCESADOS, exist_ok=True)
     hubo_error = False
 
     for archivo in pendientes:
@@ -59,8 +56,7 @@ def main():
             continue
 
         categoria = exportado.get("_categoria", "")
-        estatura = exportado.get("_estatura", "")
-        whatsapp = exportado.get("_whatsapp", "")
+        estatura, whatsapp = "", ""  # no van al HTML público: se ingresan en el panel
 
         try:
             info = dar_de_alta(nombre, categoria, estatura, whatsapp, exportado)
@@ -72,7 +68,8 @@ def main():
         print("  LISTO. id de panel: " + info["aid"] + " / Firestore: " + info["fb_id_valor"])
         print("  Creados: " + info["destino_app"] + ", " + info["manifest_nombre"])
 
-        shutil.move(ruta, os.path.join(PROCESADOS, archivo))
+        # El JSON trae el plan y el nombre del atleta: no se guarda en el repo público.
+        os.remove(ruta)
 
     if hubo_error:
         print("")
