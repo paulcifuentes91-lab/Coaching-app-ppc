@@ -407,7 +407,7 @@ const REGLAS = [
       const resumen = nuevos.map(n => `${n.nombre.split(' ')[0]}${typeof n.e.weight === 'number' ? ' ' + String(n.e.weight).replace('.', ',') + ' kg' : ''}`);
       const title = nuevos.length === 1 ? '✅ Chequeo ingresado' : `✅ ${nuevos.length} chequeos ingresados`;
       const body = nuevos.length === 1 ? `${nuevos[0].nombre} ingresó su chequeo (${resumen[0].split(' ').slice(1).join(' ') || 'sin peso'}). Revísalo en el panel` : `${resumen.join(' · ')}. Revísalos en el panel`;
-      if (DRY_RUN) console.log(`[DRY RUN] COACH: "${title}" / "${body}" a ${coachTokens.length} token(s)`);
+      if (DRY_RUN) console.log(`[DRY RUN] COACH: "${title}" (${nuevos.length} chequeo(s)) a ${coachTokens.length} token(s) - el detalle no se imprime: el log de Actions es publico`);
       else {
         if (coachTokens.length) {
           try {
