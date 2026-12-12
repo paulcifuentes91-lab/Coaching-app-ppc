@@ -65,7 +65,7 @@
     /* títulos de sección dentro de tarjetas: menos espaciado entre letras para que no se corten */
     /* Suplementación (Nutrición): mismo formato que las burbujas de Hoy */
     'body.ppcDock5.esOn #nutritionView details.accordion>summary{position:relative;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:0!important;box-sizing:border-box;margin:0!important;padding:7px 30px!important;font:700 12px/1.25 '+SYS+'!important;letter-spacing:.01em!important;white-space:nowrap;text-transform:uppercase;color:rgba(255,255,255,.6)!important}',
-    'body.ppcDock5.esOn #nutritionView details.accordion>summary::after{content:"+"!important;position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:17px!important;line-height:1;color:#F6D879!important}',
+    'body.ppcDock5.esOn #nutritionView details.accordion>summary::after{content:"›"!important;position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:17px!important;line-height:1;color:#F6D879!important}',
     'body.ppcDock5.esOn #nutritionView details.accordion[open]>summary::after{content:"−"!important}body.ppcDock5.esOn #nutritionView details.accordion[open]>summary{border-bottom:1px solid rgba(255,255,255,.1)}body.ppcDock5.esOn #nutritionView details.accordion .content{padding-top:12px}',
     '@media (max-width:380px){body.ppcDock5.esOn #nutritionView details.accordion>summary{font-size:11px!important;padding:7px 26px!important}}',
     'body.ppcDock5.esOn .card .section-label{letter-spacing:.12em;line-height:1.45}',
@@ -115,13 +115,58 @@
     ['expiryBanner','checkBanner'].forEach(function(id){ var x=$(id); if(x && x.parentNode!==top) top.appendChild(x); });
   }
 
+  /* ---------- Suplementación a página completa ----------
+     Tocar la burbuja abre una página propia; el contenido (#supplementContent) se MUEVE
+     a la página y vuelve a su lugar al cerrar (la app lo sigue re-pintando por su id). */
+  var suplAbierta=false;
+  function suplCss(){
+    if($('esSuplCSS')) return;
+    var SYS='system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif';
+    var st=document.createElement('style'); st.id='esSuplCSS';
+    st.textContent=[
+      '#esSupl{position:fixed;inset:0;z-index:990;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 60% at 0% 0%,rgba(232,193,92,.16),transparent 60%),linear-gradient(180deg,#16140f,#0a0a0c);color:#F7F5EF;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}',
+      '#esSupl .esS-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:0 -16px 6px;padding:6px 16px 12px;background:linear-gradient(180deg,rgba(18,17,13,.96),rgba(18,17,13,.85));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}',
+      '#esSupl .esS-back{flex:none;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#F6D879;border-radius:999px;padding:8px 14px;font:700 14px '+SYS+';cursor:pointer}',
+      '#esSupl .esS-ey{font:600 11px '+SYS+';letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}',
+      '#esSupl h2{margin:2px 0 0;font:800 24px/1.15 '+SYS+';letter-spacing:-.3px;color:#F7F5EF}',
+      '#esSupl .esS-box{max-width:640px;margin:0 auto}',
+      '#esSupl #supplementContent{display:block!important;padding:4px 0 0!important}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  function suplAbrir(){
+    var c=$('supplementContent'); if(!c||suplAbierta) return;
+    suplCss();
+    var pg=document.createElement('div'); pg.id='esSupl'; pg.setAttribute('role','dialog'); pg.setAttribute('aria-label','Suplementación');
+    pg.innerHTML='<div class="esS-box"><div class="esS-top"><button type="button" class="esS-back" id="esSuplBack">← Nutrición</button><div><div class="esS-ey">Mi nutrición</div><h2>Suplementación</h2></div></div><div id="esSuplSlot"></div></div>';
+    document.body.appendChild(pg);
+    $('esSuplSlot').appendChild(c);
+    document.documentElement.style.overflow='hidden';
+    suplAbierta=true;
+    try{ history.pushState({esSupl:1},''); }catch(e){}
+    $('esSuplBack').addEventListener('click', function(){ if(history.state&&history.state.esSupl){ try{ history.back(); return; }catch(e){} } suplCerrar(); });
+  }
+  function suplCerrar(){
+    if(!suplAbierta) return; suplAbierta=false;
+    var c=$('supplementContent'), d=document.querySelector('#nutritionView details.accordion');
+    if(c&&d) d.appendChild(c);
+    var pg=$('esSupl'); if(pg) pg.remove();
+    document.documentElement.style.overflow='';
+  }
+  window.addEventListener('popstate', function(){ var st=history.state||{}; if(suplAbierta&&!st.esSupl) suplCerrar(); });
+  document.addEventListener('click', function(e){
+    var sm=e.target&&e.target.closest&&e.target.closest('#nutritionView details.accordion>summary');
+    if(!sm||!document.body.classList.contains('esOn')||!sm.parentNode.querySelector('#supplementContent')) return;
+    e.preventDefault(); e.stopPropagation(); suplAbrir();
+  }, true);
+
   function iniciar(){
     if(typeof window.renderAll!=='function') return setTimeout(iniciar,400);
     var o=window.renderAll;
     window.renderAll=function(){ var r=o.apply(this,arguments); try{ pintar(); }catch(e){ try{ console.warn('ppc-estilo',e); }catch(x){} } return r; };
     try{ pintar(); }catch(e){}
     setInterval(function(){ try{ pintar(); }catch(e){} }, 1500);
-    window.ppcEstilo={pintar:pintar, apagar:function(){ try{ localStorage.setItem('ppc_estilo2','0'); }catch(e){} location.reload(); }};
+    window.ppcEstilo={pintar:pintar, suplementos:suplAbrir, apagar:function(){ try{ localStorage.setItem('ppc_estilo2','0'); }catch(e){} location.reload(); }};
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
 })();
