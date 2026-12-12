@@ -5,7 +5,7 @@
   'use strict';
   try{ if(localStorage.getItem('ppc_entreno2')==='0') return; }catch(e){}
   var vista='sesion', abierto=null, log={}, cargadoPara=null, inicio=null, hist=null, histCargando=false, filtro='', recordsHoy=[], finMostrado={};
-  var origRender=null, guardarT=null;
+  var origRender=null, guardarT=null, diaAbierto=false;
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function slug(s){ return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
@@ -142,6 +142,13 @@
     var st=document.createElement('style'); st.id='peCSS';
     st.textContent=[
     '#card.pe{padding:12px!important}',
+    /* día abierto = pantalla completa: solo la tarjeta del día (sin semanas, sin otros días, sin encabezado ni barra) */
+    'body.ppcDock5.peDia .wrap>*:not(#trainingView){display:none!important}body.ppcDock5.peDia #trainingView>*:not(#card){display:none!important}body.ppcDock5.peDia #ppcDock{display:none!important}',
+    'body.ppcDock5.peDia #card.pe{margin-top:0!important;min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px)}',
+    'body.ppcDock5.peLista #card,body.ppcDock5.peLista #trainHistoryCard{display:none!important}',
+    'body.ppcDock5.peLista #tabs .tab{cursor:pointer}',
+    '#debugToast{pointer-events:none}',  /* el aviso queda invisible (opacity 0) pero seguía tapando la parte de arriba */
+    '.pe .pe-back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#F4F1EA;border-radius:14px;padding:7px 12px;font:700 12px inherit;font-family:inherit;cursor:pointer;margin-bottom:10px}',
     '.pe .pe-seg{display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);margin:10px 0}',
     '.pe .pe-seg b{flex:1;text-align:center;padding:9px 0;border-radius:14px;font-size:12px;font-weight:700;color:rgba(244,241,234,.7);cursor:pointer}',
     '.pe .pe-seg b.on{background:linear-gradient(135deg,#F6D879,#C9A24B);color:#1a1405}',
@@ -237,7 +244,8 @@
     var card=document.getElementById('card'), day=currentDay(), ct=countProgress(day);
     card.classList.add('pe');
     var cuerpo=vista==='sesion'?vSesion():(vista==='tonelaje'?vTonelaje():vHistorial());
-    card.innerHTML='<div class="pe-top"><div><div class="d">'+esc(day.dayTag)+'</div><div class="t">'+esc(day.name)+'</div></div><div class="pe-chip" style="padding:6px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.16);font-weight:800;color:#F6D879">'+ct.done+'/'+ct.total+'</div></div>'+seg()+cuerpo;
+    card.innerHTML='<button type="button" class="pe-back" id="peBack">← Días</button><div class="pe-top"><div><div class="d">'+esc(day.dayTag)+'</div><div class="t">'+esc(day.name)+'</div></div><div class="pe-chip" style="padding:6px 11px;border-radius:14px;border:1px solid rgba(255,255,255,.16);font-weight:800;color:#F6D879">'+ct.done+'/'+ct.total+'</div></div>'+seg()+cuerpo;
+    var bk=document.getElementById('peBack'); if(bk) bk.onclick=cerrarDia;
     card.querySelectorAll('.pe-seg b').forEach(function(b){ b.onclick=function(){ vista=b.dataset.v; render(); }; });
     card.querySelectorAll('.pe-h').forEach(function(x){ x.onclick=function(){ abierto=abierto===x.dataset.k?null:x.dataset.k; render(); }; });
     card.querySelectorAll('.pe-ck').forEach(function(x){ x.onclick=function(){ var p=x.dataset.k.split('-'); marcar(info(p[0],p[1]),+x.dataset.n); }; });
@@ -266,18 +274,49 @@
     o.querySelector('#peVer').onclick=function(){ o.remove(); try{ window.ppcDock&&window.ppcDock.ir('progress'); }catch(e){} };
   }
 
+  /* ---------- día en pantalla completa ---------- */
+  function sincronizarModo(){
+    var b=document.body, en=activo() && typeof activeView!=='undefined' && activeView==='training';
+    if(!en) diaAbierto=false;
+    b.classList.toggle('peDia', en && diaAbierto);
+    b.classList.toggle('peLista', en && !diaAbierto);
+  }
+  function abrirDia(){
+    if(!diaAbierto){ diaAbierto=true; try{ history.pushState({peDia:1},''); }catch(e){} }
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+  function cerrarDia(){
+    if(!diaAbierto) return;
+    try{ if(history.state && history.state.peDia){ history.back(); return; } }catch(e){}
+    diaAbierto=false; sincronizarModo(); alListado();
+  }
+  /* al volver, deja a la vista la lista de días */
+  function alListado(){
+    setTimeout(function(){ try{ var t=document.getElementById('tabs'); if(t) t.scrollIntoView({block:'center'}); }catch(e){} }, 30);
+  }
+  window.addEventListener('popstate', function(){
+    if(!diaAbierto) return; diaAbierto=false; sincronizarModo(); alListado();
+  });
+  /* tocar un día (en fase de captura, antes del manejador de la app) lo abre a pantalla completa */
+  document.addEventListener('click', function(e){
+    var t=e.target && e.target.closest && e.target.closest('#tabs .tab'); if(!t || !activo()) return;
+    abrirDia(); setTimeout(function(){ sincronizarModo(); try{ window.scrollTo(0,0); }catch(x){} }, 0);
+  }, true);
+
   /* ---------- enganche a la app ---------- */
   function iniciar(){
     if(typeof renderCard!=='function'||typeof marcarSerie!=='function'||typeof athleteRef==='undefined') return setTimeout(iniciar,400);
     origRender=window.renderCard; window.renderCard=render;
+    var oAll=window.renderAll; if(typeof oAll==='function') window.renderAll=function(){ var r=oAll.apply(this,arguments); try{ sincronizarModo(); }catch(e){} return r; };
     var oReg=window.registrarCargaHoy; window.registrarCargaHoy=function(k,n,s,i){
       var prev=0; try{ prev=prevRecord(k); }catch(e){}
       oReg.apply(this,arguments);
       try{ if(activo()&&n>prev&&prev>0){ var it=currentDay().sections[s].items[i]; recordsHoy.push({nombre:it.name,prev:prev,nuevo:n}); bannerRecord(it.name,prev,n); } }catch(e){}
     };
     var oRev=window.revisarEntrenoCompleto; window.revisarEntrenoCompleto=function(){ oRev.apply(this,arguments); try{ if(activo()&&isDayComplete()) setTimeout(mostrarFin,500); }catch(e){} };
-    window.ppcEntreno={render:render,calc:calc,guardar:function(){guardarYa(false);},apagar:function(){ try{localStorage.setItem('ppc_entreno2','0');}catch(e){} location.reload(); }};
-    try{ render(); }catch(e){}
+    window.ppcEntreno={abrirDia:function(){ abrirDia(); sincronizarModo(); },cerrarDia:cerrarDia,render:render,calc:calc,guardar:function(){guardarYa(false);},apagar:function(){ try{localStorage.setItem('ppc_entreno2','0');}catch(e){} location.reload(); }};
+    try{ render(); sincronizarModo(); }catch(e){}
+    setInterval(function(){ try{ sincronizarModo(); }catch(e){} }, 1500);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
 })();
