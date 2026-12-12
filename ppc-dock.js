@@ -109,6 +109,68 @@
    document.head.appendChild(st);
   }
 
+  /* ── Orden y limpieza de pantalla (solo con la barra de 5 botones) ──
+     1) ventanas emergentes (intercambio de alimento, comparar fotos…) opacas: no se ve el texto de atrás
+     2) días de entrenamiento en cuadrícula pareja de 2 columnas
+     3) botones de abajo (reiniciar, exportar, importar, PDF, resumen, avisos) en UNA línea deslizable
+     4) Progreso › Corporal: gráfico de peso arriba y el historial de pesos en un acordeón */
+  function orden(){
+   if(!document.getElementById('dockOrden')){
+    var st = document.createElement('style'); st.id = 'dockOrden';
+    st.textContent =
+     'body.ppcDock5 .ppcov{background:rgba(4,4,6,.9)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}'+
+     'body.ppcDock5 .ppcov-box{background:linear-gradient(160deg,#27241d,#0c0c0f)!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 20px 50px rgba(0,0,0,.6)!important;border-radius:20px!important}'+
+     'body.ppcDock5 #tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}'+
+     'body.ppcDock5 #tabs .tab{width:100%;min-width:0;margin:0!important;text-align:left}'+
+     'body.ppcDock5 #tabs .tab .n{white-space:normal}'+
+     'body.ppcDock5 #ppcFootBar{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 8px;margin:0 -2px}'+
+     'body.ppcDock5 #ppcFootBar::-webkit-scrollbar{display:none}'+
+     'body.ppcDock5 #ppcFootBar .reset-btn{flex:0 0 auto;margin:0!important;white-space:nowrap;font-size:12px;padding:8px 12px;border-radius:999px}'+
+     'body.ppcDock5 footer .foot-note{font-size:10.5px;margin-top:6px}'+
+     'body.ppcDock5 #ppcPesoHist{margin-top:12px;border-top:1px solid rgba(255,255,255,.12);padding-top:4px}'+
+     'body.ppcDock5 #ppcPesoHist>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 2px;font-family:var(--font-mono,monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}'+
+     'body.ppcDock5 #ppcPesoHist>summary::-webkit-details-marker{display:none}'+
+     'body.ppcDock5 #ppcPesoHist>summary::after{content:"+";font-size:18px;color:#F6D879}body.ppcDock5 #ppcPesoHist[open]>summary::after{content:"−"}';
+    document.head.appendChild(st);
+   }
+   /* 3) barra de una línea con los botones del pie (se mueven, no se copian: siguen funcionando igual) */
+   var ft = document.querySelector('.wrap > footer');
+   if(ft && !document.getElementById('ppcFootBar')){
+    var bar = document.createElement('div'); bar.id = 'ppcFootBar';
+    var cortos = {exportBtn:'⬇ Exportar', importBtn:'⬆ Importar', printBtn:'🖨 PDF', resumenBtn:'📋 Resumen semanal'};
+    ['resetBtn','exportBtn','importBtn','printBtn','resumenBtn','notifBtn'].forEach(function(id){
+     var b = document.getElementById(id); if(!b) return;
+     if(cortos[id]) b.textContent = cortos[id];
+     bar.appendChild(b);
+    });
+    ft.insertBefore(bar, ft.firstChild);
+   }
+   var rb = document.getElementById('resetBtn');
+   if(rb && !/^↺/.test(rb.textContent)){ rb.textContent = '↺ ' + rb.textContent.replace(/^Reiniciar /,'Reiniciar ').replace(/ de hoy$/,' hoy'); }
+   /* 4) Progreso: el gráfico arriba (antes del formulario) */
+   var sec = document.getElementById('bodyProgressSection'), pl = document.getElementById('progressList'), pf = document.getElementById('progressForm');
+   if(sec && pl && pf && pl.nextElementSibling !== pf){ sec.insertBefore(pl, pf); pl.style.marginTop = '0'; pf.style.marginTop = '12px'; }
+  }
+  var pesoAbierto = false;
+  function acordeonPesos(){
+   var pl = document.getElementById('progressList'); if(!pl || document.getElementById('ppcPesoHist')) return;
+   var filas = pl.querySelectorAll(':scope > .p-entry'); if(!filas.length) return;
+   var d = document.createElement('details'); d.id = 'ppcPesoHist'; d.open = pesoAbierto;
+   d.innerHTML = '<summary>Historial de pesos · '+filas.length+'</summary>';
+   [].forEach.call(filas, function(f){ d.appendChild(f); });
+   d.addEventListener('toggle', function(){ pesoAbierto = d.open; });
+   pl.appendChild(d);
+  }
+  function engancharOrden(){
+   if(window.__dockOrdenHook) return; window.__dockOrdenHook = 1;
+   var o = window.renderProgressList;
+   if(typeof o === 'function') window.renderProgressList = function(){
+    var r = o.apply(this, arguments);
+    try{ if(document.body.classList.contains('ppcDock5')) acordeonPesos(); }catch(e){}
+    return r;
+   };
+  }
+
   function vistaActual(){ try{ return activeView; }catch(e){ return 'feel'; } }
   function marcar(){
    var d = document.getElementById('ppcDock'); if(!d) return;
@@ -158,6 +220,7 @@
    if(!document.getElementById('viewSwitch')) return;
    css(); skin(); montado = true;
    document.body.classList.add('ppcDock5');
+   try{ engancharOrden(); orden(); acordeonPesos(); }catch(e){}
    var d = document.createElement('nav'); d.id = 'ppcDock'; d.setAttribute('aria-label','Navegación principal');
    d.innerHTML = ITEMS.map(function(it){
     if(it[0]==='coach') return '<button type="button" class="dC" data-v="coach" aria-label="Escribir a tu entrenador"><span class="dB">'+it[1]+'</span><span class="dL">'+it[2]+'</span></button>';
@@ -177,7 +240,7 @@
   function enganchar(){
    if(window.__dockHook) return; window.__dockHook = 1;
    var o = window.renderAll;
-   if(typeof o==='function') window.renderAll = function(){ var r = o.apply(this, arguments); try{ montar(); marcar(); }catch(e){} return r; };
+   if(typeof o==='function') window.renderAll = function(){ var r = o.apply(this, arguments); try{ montar(); marcar(); if(montado){ orden(); acordeonPesos(); } }catch(e){} return r; };
   }
   enganchar();
   athleteRef.onSnapshot(function(s){
