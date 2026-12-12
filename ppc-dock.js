@@ -59,7 +59,7 @@
     '#ppcCoach .cH{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted,#9BA1AA);margin-bottom:12px}'+
     '#ppcCoach .cX{background:none;border:0;color:var(--text-muted,#9BA1AA);font-size:20px;cursor:pointer;padding:4px 8px}'+
     '#ppcCoach .cWho{display:flex;gap:12px;align-items:center}'+
-    '#ppcCoach .cAv{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--accent,#2DD4BF);color:#111;flex:none}'+
+    '#ppcCoach .cAv{position:relative;overflow:hidden;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--accent,#2DD4BF);color:#111;flex:none}#ppcCoach .cAv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}'+
     '#ppcCoach .cNm{font-size:15px;font-weight:800}#ppcCoach .cSb{font-size:11.5px;color:var(--text-muted,#9BA1AA);margin-top:2px}'+
     '#ppcCoach .cLb{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent,#2DD4BF);margin:16px 0 8px}'+
     '#ppcCoach .cCh{display:flex;flex-wrap:wrap;gap:7px}'+
@@ -193,7 +193,7 @@
    var w = wsp(), tema = 'plan';
    var m = document.createElement('div'); m.id = 'ppcCoach'; m.setAttribute('role','dialog'); m.setAttribute('aria-label','Escribir a tu entrenador');
    m.innerHTML = '<div class="cS"><div class="cH"><span>Escribir a tu entrenador</span><button class="cX" id="cX" aria-label="Cerrar">✕</button></div>'+
-    '<div class="cWho"><div class="cAv">PC</div><div><div class="cNm">Paul Cifuentes</div><div class="cSb">Pro Performance Coach · responde en horario hábil ('+HORARIO+')</div></div></div>'+
+    '<div class="cWho"><div class="cAv">PC<img src="coach-paul.jpg" alt="Paul Cifuentes" onerror="this.remove()"></div><div><div class="cNm">Paul Cifuentes</div><div class="cSb">Pro Performance Coach · responde en horario hábil ('+HORARIO+')</div></div></div>'+
     '<div class="cLb">¿Sobre qué quieres escribir?</div><div class="cCh" id="cCh">'+TEMAS.map(function(t){ return '<button type="button" data-t="'+t[0]+'"'+(t[0]===tema?' class="on"':'')+'>'+esc(t[1])+'</button>'; }).join('')+'</div>'+
     '<div class="cLb">Tu mensaje</div><textarea id="cTx" aria-label="Mensaje para el coach"></textarea>'+
     '<button class="cGo" id="cGo" type="button">💬 Abrir WhatsApp</button>'+
