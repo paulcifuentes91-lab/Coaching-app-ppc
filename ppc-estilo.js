@@ -1,0 +1,107 @@
+/* PPC · Estilo unificado de la app del atleta (mismo lenguaje visual que «Mi progreso») · v1
+   - Encabezado compacto por sección: logo · línea superior · título grande · 🔥 racha
+     (Hoy → «Hola, Nombre» · Nutrición → «Mi nutrición» · Entreno → «Mi entreno»; Progreso usa el suyo)
+   - Tipografía de sistema, tarjetas de vidrio redondeadas, etiquetas finas, pestañas en píldora dorada.
+   Solo con la barra de 5 botones (ppc-dock.js). Apagar: localStorage.setItem('ppc_estilo2','0') y recargar.
+   No escribe datos. Los avisos de vencimiento/chequeo se mueven (no se copian) al encabezado nuevo. */
+(function(){
+  'use strict';
+  try{ if(localStorage.getItem('ppc_estilo2')==='0') return; }catch(e){}
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function hoyLargo(){ var d=new Date(); return d.getDate()+' de '+MESES[d.getMonth()]; }
+  function activo(){ return document.body.classList.contains('ppcDock5') && !!document.querySelector('.wrap > header'); }
+  function ver(){ try{ return activeView; }catch(e){ return 'feel'; } }
+  function racha(){
+    try{ var s=trainHistoryByDay(), u=(typeof UMBRAL_DIA_CUMPLIDO!=='undefined'?UMBRAL_DIA_CUMPLIDO:80), n=0;
+      for(var i=0;i<s.length;i++){ if(s[i].pctEsencial>=u) n++; else break; } return n; }catch(e){ return 0; }
+  }
+  function nombre(){ var h=$('headerName'); return h ? h.textContent.trim().split(/\s+/)[0] : ''; }
+
+  function css(){
+    if($('esCSS')) return;
+    var G='linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035))';
+    var HL='inset 0 1.5px 0 rgba(255,255,255,.32),0 14px 34px rgba(0,0,0,.32)';
+    var SYS='system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif';
+    var MONO='var(--font-mono,ui-monospace,Menlo,monospace)';
+    var st=document.createElement('style'); st.id='esCSS';
+    st.textContent=[
+    /* base */
+    'body.ppcDock5.esOn{font-family:'+SYS+'}',
+    'body.ppcDock5.esOn .wrap>header{display:none!important}',
+    /* encabezado nuevo */
+    '#ppcTop{padding-top:8px;margin-bottom:6px}#ppcTop .es-row{display:flex;align-items:center;gap:12px;margin:6px 2px 10px}',
+    '#ppcTop .es-logo{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}',
+    '#ppcTop .es-ey{font-family:'+MONO+';font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.55)}',
+    '#ppcTop h2{margin:2px 0 0;font:800 27px/1.1 '+SYS+';letter-spacing:-.4px;color:#F7F5EF}',
+    '#ppcTop .es-fire{margin-left:auto;padding:7px 12px;border-radius:999px;font-weight:800;font-size:14px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);white-space:nowrap}',
+    '#ppcTop .es-sub{margin:-2px 2px 10px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.66)}#ppcTop .es-sub b{color:#F6D879;font-weight:700}',
+    '#ppcTop #expiryBanner,#ppcTop #checkBanner{border-radius:16px!important}',
+    /* tarjetas */
+    'body.ppcDock5.esOn .card,body.ppcDock5.esOn details.card,body.ppcDock5.esOn .accordion,body.ppcDock5.esOn .week-banner,body.ppcDock5.esOn #ppcVersCard{background:'+G+'!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:22px!important;box-shadow:'+HL+'!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}',
+    'body.ppcDock5.esOn .week-banner,body.ppcDock5.esOn #ppcVersCard{border-left:3px solid #F6D879!important}',
+    'body.ppcDock5.esOn .card-title{font:800 24px/1.15 '+SYS+'!important;text-transform:none!important;letter-spacing:-.3px!important}',
+    'body.ppcDock5.esOn .card-title .day-tag{font-family:'+MONO+'!important;font-size:10px!important;letter-spacing:.24em!important;text-transform:uppercase;color:rgba(255,255,255,.55)!important;margin-bottom:4px}',
+    'body.ppcDock5.esOn .section-label{font-family:'+MONO+';font-size:10px;letter-spacing:.24em;color:rgba(255,255,255,.55)}body.ppcDock5.esOn .section-label::before{display:none}',
+    'body.ppcDock5.esOn .wb-title{font-family:'+MONO+';letter-spacing:.2em}',
+    /* acordeones */
+    'body.ppcDock5.esOn .accordion summary,body.ppcDock5.esOn details.card>summary{font-family:'+MONO+';font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.75)}',
+    'body.ppcDock5.esOn .accordion summary::after{color:#F6D879;font-size:18px}',
+    'body.ppcDock5.esOn #mealHistoryCard:empty{display:none!important}',
+    /* pestañas en píldora (semanas, ventanas de comida, subpestañas) */
+    'body.ppcDock5.esOn .week-row:not(#viewSwitch){display:flex;gap:4px;padding:4px;border-radius:20px;background:'+G+';border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}',
+    'body.ppcDock5.esOn .week-row:not(#viewSwitch) .week-btn{flex:1;min-width:0;border:0!important;background:none;border-radius:16px;color:rgba(255,255,255,.85);font:700 12.5px/1.2 '+SYS+';letter-spacing:0;padding:10px 4px;box-shadow:none}',
+    'body.ppcDock5.esOn .week-row:not(#viewSwitch) .week-btn.locked{color:rgba(255,255,255,.4)}',
+    'body.ppcDock5.esOn .week-row:not(#viewSwitch) .week-btn.active{background:linear-gradient(180deg,#F6D879,#D9A93A)!important;color:#241a00!important;opacity:1!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 6px 18px rgba(232,193,92,.35)!important}',
+    /* días de entrenamiento */
+    'body.ppcDock5.esOn #tabs .tab{border-radius:18px!important;background:'+G+';border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);padding:12px 14px}',
+    'body.ppcDock5.esOn #tabs .tab .d{font-family:'+MONO+';font-size:10px;letter-spacing:.2em;text-transform:uppercase}',
+    'body.ppcDock5.esOn #tabs .tab .n{font:700 14px/1.25 '+SYS+';letter-spacing:0;text-transform:none}',
+    /* números tipo tarjeta (macros, chips) */
+    'body.ppcDock5.esOn .stat-chip{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:16px!important;padding:10px 6px!important}',
+    'body.ppcDock5.esOn .stat-chip .v{font:800 18px '+SYS+'!important;letter-spacing:-.3px}body.ppcDock5.esOn .stat-chip .l{font-family:'+MONO+';letter-spacing:.14em}',
+    /* botones */
+    'body.ppcDock5.esOn .add-btn,body.ppcDock5.esOn .ppcbtn:not(.sec){background:linear-gradient(180deg,#F6D879,#D9A93A)!important;color:#241a00!important;border:0!important;border-radius:16px!important;font:800 14.5px '+SYS+'!important;letter-spacing:0!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 8px 20px rgba(232,193,92,.28)!important}',
+    'body.ppcDock5.esOn button.add,body.ppcDock5.esOn #btnDiaLibre{display:block;padding:13px 14px;border-radius:16px;background:'+G+';border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:#F7F5EF;font:700 14px '+SYS+';cursor:pointer}',
+    /* Hoy: los logros viven ahora en Progreso › Logros */
+    'body.ppcDock5.esOn #logrosCard{display:none!important}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function pintar(){
+    if(!activo()) return;
+    css(); document.body.classList.add('esOn');
+    var wrap=document.querySelector('.wrap'), hd=document.querySelector('.wrap > header');
+    var top=$('ppcTop');
+    if(!top){ top=document.createElement('div'); top.id='ppcTop'; wrap.insertBefore(top, hd); }
+    var v=ver(), logo=(document.querySelector('header img.brand-logo')||{}).src||'', R=racha();
+    top.style.display = v==='progress' ? 'none' : '';
+    var ey='', ti='', sub='';
+    if(v==='nutrition'){ ey='Plan nutricional'; ti='Mi nutrición'; }
+    else if(v==='training'){ var w=''; try{ w='Semana '+activeWeek; }catch(e){} ey=w||'Entrenamiento'; ti='Mi entreno'; }
+    else { ey='Hoy · '+hoyLargo(); ti='Hola, '+nombre(); var m=$('headerMeta'); sub=m && m.innerHTML.trim() && getComputedStyle(m).display!=='none' ? m.innerHTML : ''; }
+    var firma=[v,ey,ti,sub,R,logo.length].join('|');
+    if(top.dataset.firma!==firma){
+      /* sacar los avisos antes de reescribir */
+      var eb=$('expiryBanner'), cb=$('checkBanner');
+      if(eb && eb.parentNode===top) hd.appendChild(eb); if(cb && cb.parentNode===top) hd.appendChild(cb);
+      top.innerHTML='<div class="es-row">'+(logo?'<img class="es-logo" src="'+logo+'" alt="">':'')+'<div><div class="es-ey">'+esc(ey)+'</div><h2>'+esc(ti)+'</h2></div>'+
+        '<div class="es-fire" title="Entrenos completos seguidos">🔥 '+R+'</div></div>'+(sub?'<div class="es-sub">'+sub+'</div>':'');
+      top.dataset.firma=firma;
+    }
+    /* avisos de plan por vencer y de chequeo, visibles bajo el encabezado */
+    ['expiryBanner','checkBanner'].forEach(function(id){ var x=$(id); if(x && x.parentNode!==top) top.appendChild(x); });
+  }
+
+  function iniciar(){
+    if(typeof window.renderAll!=='function') return setTimeout(iniciar,400);
+    var o=window.renderAll;
+    window.renderAll=function(){ var r=o.apply(this,arguments); try{ pintar(); }catch(e){ try{ console.warn('ppc-estilo',e); }catch(x){} } return r; };
+    try{ pintar(); }catch(e){}
+    setInterval(function(){ try{ pintar(); }catch(e){} }, 1500);
+    window.ppcEstilo={pintar:pintar, apagar:function(){ try{ localStorage.setItem('ppc_estilo2','0'); }catch(e){} location.reload(); }};
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
+})();
