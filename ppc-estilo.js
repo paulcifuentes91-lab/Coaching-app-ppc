@@ -51,9 +51,10 @@
     'body.ppcDock5.esOn #mealHistoryCard:empty{display:none!important}',
     /* burbujas plegables (Análisis de bienestar, Días anteriores, historiales): texto acorde al tamaño, centrado */
     'body.ppcDock5.esOn details.card{padding:0!important}',
-    'body.ppcDock5.esOn details.card>summary{position:relative;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px;text-align:center!important;min-height:54px;box-sizing:border-box;margin:0!important;padding:12px 46px!important;font:700 13.5px/1.3 '+SYS+'!important;letter-spacing:.04em!important;text-transform:uppercase;color:#F7F5EF!important;cursor:pointer;list-style:none}',
+    'body.ppcDock5.esOn details.card>summary{position:relative;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px;text-align:center!important;min-height:0!important;box-sizing:border-box;margin:0!important;padding:7px 30px!important;font:700 12px/1.25 '+SYS+'!important;letter-spacing:.01em!important;white-space:nowrap;text-transform:uppercase;color:#F7F5EF!important;cursor:pointer;list-style:none}',
+    '@media (max-width:380px){body.ppcDock5.esOn details.card>summary{font-size:11px!important;padding:7px 26px!important}}',
     'body.ppcDock5.esOn details.card>summary::-webkit-details-marker{display:none}body.ppcDock5.esOn details.card>summary::before{display:none!important}',
-    'body.ppcDock5.esOn details.card>summary::after{content:"+"!important;position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:20px!important;line-height:1;color:#F6D879!important}',
+    'body.ppcDock5.esOn details.card>summary::after{content:"+"!important;position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:17px!important;line-height:1;color:#F6D879!important}',
     'body.ppcDock5.esOn details.card[open]>summary::after{content:"−"!important}',
     'body.ppcDock5.esOn details.card[open]>summary{border-bottom:1px solid rgba(255,255,255,.1)}',
     'body.ppcDock5.esOn details.card>*:not(summary){margin-left:16px;margin-right:16px}body.ppcDock5.esOn details.card[open]{padding-bottom:12px!important}',
