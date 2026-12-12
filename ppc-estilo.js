@@ -63,6 +63,11 @@
     'body.ppcDock5.esOn #feelHistoryCard .param-value{white-space:nowrap;font-size:12.5px}',
     'body.ppcDock5.esOn #feelHistoryCard .param-row>div{flex-basis:100%;text-align:left;margin-top:0!important;font-size:11px!important}',
     /* títulos de sección dentro de tarjetas: menos espaciado entre letras para que no se corten */
+    /* Suplementación (Nutrición): mismo formato que las burbujas de Hoy */
+    'body.ppcDock5.esOn #nutritionView details.accordion>summary{position:relative;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:0!important;box-sizing:border-box;margin:0!important;padding:7px 30px!important;font:700 12px/1.25 '+SYS+'!important;letter-spacing:.01em!important;white-space:nowrap;text-transform:uppercase;color:rgba(255,255,255,.6)!important}',
+    'body.ppcDock5.esOn #nutritionView details.accordion>summary::after{content:"+"!important;position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:17px!important;line-height:1;color:#F6D879!important}',
+    'body.ppcDock5.esOn #nutritionView details.accordion[open]>summary::after{content:"−"!important}body.ppcDock5.esOn #nutritionView details.accordion[open]>summary{border-bottom:1px solid rgba(255,255,255,.1)}body.ppcDock5.esOn #nutritionView details.accordion .content{padding-top:12px}',
+    '@media (max-width:380px){body.ppcDock5.esOn #nutritionView details.accordion>summary{font-size:11px!important;padding:7px 26px!important}}',
     'body.ppcDock5.esOn .card .section-label{letter-spacing:.12em;line-height:1.45}',
     /* pestañas en píldora (semanas, ventanas de comida, subpestañas) */
     'body.ppcDock5.esOn .week-row:not(#viewSwitch){display:flex;gap:4px;padding:4px;border-radius:20px;background:'+G+';border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}',
