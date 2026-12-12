@@ -49,6 +49,20 @@
     'body.ppcDock5.esOn .accordion summary,body.ppcDock5.esOn details.card>summary{font-family:'+MONO+';font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.75)}',
     'body.ppcDock5.esOn .accordion summary::after{color:#F6D879;font-size:18px}',
     'body.ppcDock5.esOn #mealHistoryCard:empty{display:none!important}',
+    /* burbujas plegables (Análisis de bienestar, Días anteriores, historiales): texto acorde al tamaño, centrado */
+    'body.ppcDock5.esOn details.card{padding:0!important}',
+    'body.ppcDock5.esOn details.card>summary{position:relative;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px;text-align:center!important;min-height:54px;box-sizing:border-box;margin:0!important;padding:12px 46px!important;font:700 13.5px/1.3 '+SYS+'!important;letter-spacing:.04em!important;text-transform:uppercase;color:#F7F5EF!important;cursor:pointer;list-style:none}',
+    'body.ppcDock5.esOn details.card>summary::-webkit-details-marker{display:none}body.ppcDock5.esOn details.card>summary::before{display:none!important}',
+    'body.ppcDock5.esOn details.card>summary::after{content:"+"!important;position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:20px!important;line-height:1;color:#F6D879!important}',
+    'body.ppcDock5.esOn details.card[open]>summary::after{content:"−"!important}',
+    'body.ppcDock5.esOn details.card[open]>summary{border-bottom:1px solid rgba(255,255,255,.1)}',
+    'body.ppcDock5.esOn details.card>*:not(summary){margin-left:16px;margin-right:16px}body.ppcDock5.esOn details.card[open]{padding-bottom:12px!important}',
+    /* Días anteriores: fecha a la izquierda, valores a la derecha y emociones en una línea completa debajo */
+    'body.ppcDock5.esOn #feelHistoryCard .param-row{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px}',
+    'body.ppcDock5.esOn #feelHistoryCard .param-value{white-space:nowrap;font-size:12.5px}',
+    'body.ppcDock5.esOn #feelHistoryCard .param-row>div{flex-basis:100%;text-align:left;margin-top:0!important;font-size:11px!important}',
+    /* títulos de sección dentro de tarjetas: menos espaciado entre letras para que no se corten */
+    'body.ppcDock5.esOn .card .section-label{letter-spacing:.12em;line-height:1.45}',
     /* pestañas en píldora (semanas, ventanas de comida, subpestañas) */
     'body.ppcDock5.esOn .week-row:not(#viewSwitch){display:flex;gap:4px;padding:4px;border-radius:20px;background:'+G+';border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}',
     'body.ppcDock5.esOn .week-row:not(#viewSwitch) .week-btn{flex:1;min-width:0;border:0!important;background:none;border-radius:16px;color:rgba(255,255,255,.85);font:700 12.5px/1.2 '+SYS+';letter-spacing:0;padding:10px 4px;box-shadow:none}',
