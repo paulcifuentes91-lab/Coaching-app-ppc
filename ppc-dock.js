@@ -149,7 +149,7 @@
    if(rb && !/^↺/.test(rb.textContent)){ rb.textContent = '↺ ' + rb.textContent.replace(/^Reiniciar /,'Reiniciar ').replace(/ de hoy$/,' hoy'); }
    /* 4) Progreso: el gráfico arriba (antes del formulario) */
    var sec = document.getElementById('bodyProgressSection'), pl = document.getElementById('progressList'), pf = document.getElementById('progressForm');
-   if(sec && pl && pf && pl.nextElementSibling !== pf){ sec.insertBefore(pl, pf); pl.style.marginTop = '0'; pf.style.marginTop = '12px'; }
+   if(sec && pl && pf && pl.parentNode === sec && pf.parentNode === sec && pl.nextElementSibling !== pf){ sec.insertBefore(pl, pf); pl.style.marginTop = '0'; pf.style.marginTop = '12px'; }
   }
   var pesoAbierto = false;
   function acordeonPesos(){
