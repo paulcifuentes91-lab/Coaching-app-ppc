@@ -179,6 +179,7 @@
 #ppcSesOv .tabs button{flex:1;background:#1d2127;color:#EDEBE4;border:1px solid #2c3138;border-radius:12px;padding:9px;font:700 13px system-ui}#ppcSesOv .tabs button.on{border-color:#E8C15C}\
 #ppcSesOv .modal{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}\
 #ppcSesOv .box{background:#1d2127;border:1px solid #3a4048;border-radius:18px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}\
+#ppcSesOv .grid.uno{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto;width:100%}\
 @media(max-width:699px){#ppcSesOv .grid{grid-template-columns:minmax(0,1fr)}#ppcSesOv .tabs{display:flex}#ppcSesOv .sc.oculta{display:none}}';
   document.head.appendChild(st);
  }
@@ -197,25 +198,25 @@
   o = document.createElement('div'); o.id = 'ppcSesOv';
   var L = (typeof ATLETAS!=='undefined'?ATLETAS:[]).filter(function(a){ return typeof FB_ID!=='undefined' && FB_ID[a.id]; });
   var pres = L.filter(function(a){ return PRESENCIALES.indexOf(a.id)>=0; }), otros = L.filter(function(a){ return PRESENCIALES.indexOf(a.id)<0; });
-  function opts(sel){ return '<optgroup label="Presenciales">'+pres.map(function(a){ return '<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+esc(a.n)+'</option>'; }).join('')+'</optgroup><optgroup label="Otros">'+otros.map(function(a){ return '<option value="'+a.id+'">'+esc(a.n)+'</option>'; }).join('')+'</optgroup>'; }
+  function opts(sel, solo){ return (solo?'<option value="">— Solo Alumno 1 (sesión individual) —</option>':'')+'<optgroup label="Presenciales">'+pres.map(function(a){ return '<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+esc(a.n)+'</option>'; }).join('')+'</optgroup><optgroup label="Otros">'+otros.map(function(a){ return '<option value="'+a.id+'">'+esc(a.n)+'</option>'; }).join('')+'</optgroup>'; }
   var prev = null; try{ prev = JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){}
   if(prev && Date.now()-prev.start > 6*3600*1000) prev = null;
-  o.innerHTML = '<div class="top"><div><div class="mono">Modo sesión presencial · prueba</div><b style="font-size:18px">¿Con quiénes entrenas ahora?</b></div><button class="b2" id="sx">✕ Cerrar</button></div>'+
+  o.innerHTML = '<div class="top"><div><div class="mono">Modo sesión presencial · prueba</div><b style="font-size:18px">¿Con quién(es) entrenas ahora?</b></div><button class="b2" id="sx">✕ Cerrar</button></div>'+
    '<div style="padding:20px;max-width:520px;margin:0 auto;width:100%"><div class="mono" style="margin-bottom:6px">Alumno 1</div><select id="sa" style="width:100%;margin-bottom:14px">'+opts('maria-jose')+'</select>'+
-   '<div class="mono" style="margin-bottom:6px">Alumno 2</div><select id="sb" style="width:100%;margin-bottom:18px">'+opts('magdalena')+'</select>'+
+   '<div class="mono" style="margin-bottom:6px">Alumno 2 <span style="text-transform:none;letter-spacing:0">(opcional)</span></div><select id="sb" style="width:100%;margin-bottom:18px">'+opts('magdalena', true)+'</select>'+
    '<button class="btn" id="go">Iniciar sesión</button>'+
-   (prev ? '<button class="b2" id="rs" style="width:100%;margin-top:10px">↻ Reanudar sesión de '+esc((atl(prev.a)||{}).n||prev.a)+' y '+esc((atl(prev.b)||{}).n||prev.b)+'</button>' : '')+
+   (prev ? '<button class="b2" id="rs" style="width:100%;margin-top:10px">↻ Reanudar sesión de '+esc((atl(prev.a)||{}).n||prev.a)+(prev.b?' y '+esc((atl(prev.b)||{}).n||prev.b):'')+'</button>' : '')+
    '<p style="color:#9BA1AA;font-size:12px;margin-top:16px;line-height:1.5">Las series que marques aquí se guardan directo en la app de cada alumno (setProgress, carga y check del ejercicio). El atleta debe haber abierto su app al menos una vez.</p></div>';
   document.body.appendChild(o);
   q('#sx',o).onclick = cerrarOv;
-  q('#go',o).onclick = function(){ var a = q('#sa',o).value, b = q('#sb',o).value; if(a===b){ toast('Elige dos alumnos distintos', true); return; } iniciar(a, b, Date.now()); };
+  q('#go',o).onclick = function(){ var a = q('#sa',o).value, b = q('#sb',o).value; if(b && a===b){ toast('Elige dos alumnos distintos (o deja el Alumno 2 vacío para una sesión individual)', true); return; } iniciar(a, b, Date.now()); };
   if(prev) q('#rs',o).onclick = function(){ iniciar(prev.a, prev.b, prev.start); };
  }
 
  function iniciar(a, b, start){
   S = {start:start, P:[], activo:0};
   try{ localStorage.setItem(LS, JSON.stringify({a:a, b:b, start:start})); }catch(e){}
-  [a,b].forEach(function(id, n){
+  [a,b].filter(Boolean).forEach(function(id, n){
    var A = atl(id) || {}, P = {slot:n, id:id, fb:FB_ID[id], name:A.n||id, tz:A.tz||TZ, data:null, dayId:null, cur:null, kg:'', reps:'', extra:{}, rest:60, restEnd:0, restTot:60, beeped:true, busy:false, err:null};
    P.hoy = fechaTz(P.tz); S.P.push(P);
    P.unsub = FB.db.collection('athletes').doc(P.fb).onSnapshot(function(doc){
@@ -239,8 +240,8 @@
  }
  function armar(){
   var o = ov(); o.innerHTML = '<div class="top"><div><div class="mono">Sesión presencial · <span id="sesHora"></span> · <span id="sesWake"></span></div><b style="font-size:17px">⏱ <span id="sesDur">0:00</span></b></div><div style="display:flex;gap:8px"><button class="b2" id="sm">Salir</button><button class="b2" id="sf" style="border-color:#E8C15C;color:#E8C15C">🏁 Terminar sesión</button></div></div>'+
-   '<div class="tabs">'+S.P.map(function(P,n){ return '<button data-t="'+n+'" class="'+(n===S.activo?'on':'')+'">'+esc(P.name.split(' ')[0])+'</button>'; }).join('')+'</div>'+
-   '<div class="grid">'+S.P.map(function(P,n){ return '<div class="sc'+(n===S.activo?'':' oculta')+'" data-p="'+n+'"></div>'; }).join('')+'</div>';
+   '<div class="tabs"'+(S.P.length===1?' style="display:none!important"':'')+'>'+S.P.map(function(P,n){ return '<button data-t="'+n+'" class="'+(n===S.activo?'on':'')+'">'+esc(P.name.split(' ')[0])+'</button>'; }).join('')+'</div>'+
+   '<div class="grid'+(S.P.length===1?' uno':'')+'">'+S.P.map(function(P,n){ return '<div class="sc'+(n===S.activo?'':' oculta')+'" data-p="'+n+'"></div>'; }).join('')+'</div>';
   q('#sm',o).onclick = function(){ if(confirm('¿Salir? La sesión queda guardada y puedes reanudarla (no se descuenta nada).')) cerrarOv(); };
   q('#sf',o).onclick = terminar;
   qa('.tabs button',o).forEach(function(b){ b.onclick = function(){ S.activo = +b.dataset.t; qa('.tabs button',o).forEach(function(x){ x.classList.toggle('on', x===b); }); qa('.sc',o).forEach(function(c){ c.classList.toggle('oculta', +c.dataset.p!==S.activo); }); }; });
