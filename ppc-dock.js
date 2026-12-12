@@ -120,6 +120,8 @@
     st.textContent =
      'body.ppcDock5 .ppcov{background:rgba(4,4,6,.9)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}'+
      'body.ppcDock5 .ppcov-box{background:linear-gradient(160deg,#27241d,#0c0c0f)!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),0 20px 50px rgba(0,0,0,.6)!important;border-radius:20px!important}'+
+     /* sin botón «Registrar día libre / viaje» en Nutrición (pedido del coach; Paul y Sandy) */
+     'body.ppcDock5 #btnDiaLibre{display:none!important}'+
      'body.ppcDock5 #tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}'+
      'body.ppcDock5 #tabs .tab{width:100%;min-width:0;margin:0!important;text-align:left}'+
      'body.ppcDock5 #tabs .tab .n{white-space:normal}'+
