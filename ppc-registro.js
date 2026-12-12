@@ -802,7 +802,7 @@
 })();
 /* ── PPC · Versículo del día (modo prueba) · v1 ──
    Solo se activa en la app de Paul (VERS_IDS) o si athletes/<id>.versiculos.activo === true.
-   Rotación diaria determinista. El atleta puede ocultar la tarjeta (localStorage + Firestore versiculos.oculto). */
+   Rotación diaria determinista. v2: 72 versículos con explicación (ppc-versiculos-data.js, carga diferida) y pantalla «Ver más». El atleta puede ocultar la tarjeta (localStorage + Firestore versiculos.oculto). */
 (function(){
  try{
   if(typeof athleteRef==='undefined' || typeof ATHLETE_ID==='undefined') return;
@@ -860,7 +860,18 @@
   ];
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function diaN(){ var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); }
-  function hoyV(){ return V[diaN() % V.length]; }
+  function lista(){ return (window.PPC_VERS && window.PPC_VERS.length) ? window.PPC_VERS : null; }
+  /* siempre devuelve {tema,ref,t,p,c,a,q}; con la lista de 72 hay explicación, con la antigua solo texto */
+  function hoyV(){
+   var L = lista();
+   if(L){ var x = L[diaN() % L.length]; return x; }
+   var a = V[diaN() % V.length]; return {tema:a[0], ref:a[1], t:a[2], p:'', c:'', a:'', q:''};
+  }
+  function cargarDatos(){
+   if(lista() || window.__versCarga) return; window.__versCarga = 1;
+   try{ var sc = document.createElement('script'); sc.src = 'ppc-versiculos-data.js?v=3';
+    sc.onload = function(){ try{ render(); }catch(e){} }; document.head.appendChild(sc); }catch(e){}
+  }
   function ocultoHoy(){ try{ return localStorage.getItem('ppc_vers_oculto')===String(diaN()); }catch(e){ return false; } }
   function css(){
    if(document.getElementById('versCss')) return;
@@ -869,7 +880,22 @@
     '#ppcVersCard .vT{font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted,#9BA1AA);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}'+
     '#ppcVersCard .vX{background:none;border:0;color:var(--text-muted,#9BA1AA);font-size:16px;line-height:1;cursor:pointer;padding:2px 6px}'+
     '#ppcVersCard .vTx{font-size:14.5px;line-height:1.5;font-style:italic;color:var(--text,#E8EAED)}'+
-    '#ppcVersCard .vRf{margin-top:8px;font-size:12px;font-weight:700;color:var(--accent,#C8A24A)}';
+    '#ppcVersCard .vRf{margin-top:8px;font-size:12px;font-weight:700;color:var(--accent,#C8A24A);display:flex;justify-content:space-between;align-items:center;gap:8px}'+
+    '#ppcVersCard .vMas{background:none;border:0;color:var(--text-muted,#9BA1AA);font-size:12px;font-weight:600;cursor:pointer;padding:2px 0;font-family:inherit}'+
+    '#ppcVersCard .vPa{font-family:var(--font-mono,monospace);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted,#9BA1AA);margin-bottom:4px}'+
+    '#ppcVersModal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}'+
+    '#ppcVersModal .vSh{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg,#0B0D10);border:1px solid var(--border,#2a2f36);border-radius:22px 22px 0 0;padding:18px 18px calc(28px + env(safe-area-inset-bottom,0px));color:var(--text,#E8EAED)}'+
+    '@media(min-width:640px){#ppcVersModal{align-items:center}#ppcVersModal .vSh{border-radius:22px;max-height:88vh}}'+
+    '#ppcVersModal .vHd{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted,#9BA1AA);margin-bottom:12px}'+
+    '#ppcVersModal .vCl{background:none;border:0;color:var(--text-muted,#9BA1AA);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px}'+
+    '#ppcVersModal .vTm{display:inline-block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;padding:3px 10px;border-radius:12px;background:var(--accent,#C8A24A);color:#111}'+
+    '#ppcVersModal .vBig{font-size:17px;line-height:1.5;font-style:italic;margin:12px 0 6px}'+
+    '#ppcVersModal .vRef{font-size:13px;font-weight:800;color:var(--accent,#C8A24A)}'+
+    '#ppcVersModal .vBox{background:var(--surface,#14171B);border:1px solid var(--border,#2a2f36);border-radius:14px;padding:12px 14px;margin-top:10px}'+
+    '#ppcVersModal .vBox h4{margin:0 0 6px;font-family:var(--font-mono,monospace);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent,#C8A24A)}'+
+    '#ppcVersModal .vBox p{margin:0;font-size:13.5px;line-height:1.55}'+
+    '#ppcVersModal .vQ p{font-style:italic;font-size:14.5px}'+
+    '#ppcVersModal .vNt{margin-top:14px;font-size:10.5px;line-height:1.45;color:var(--text-muted,#9BA1AA);text-align:center}';
    document.head.appendChild(st);
   }
   function render(){
@@ -877,12 +903,31 @@
    if(!(forzado || D.activo) || D.oculto || ocultoHoy()){ if(prev) prev.remove(); return; }
    var host = document.getElementById('feelView'); if(!host) return;
    css();
-   var v = hoyV();
+   cargarDatos();
+   var v = hoyV(), hay = !!(v.c || v.a || v.q || v.p);
    if(!prev){ prev = document.createElement('div'); prev.id = 'ppcVersCard'; host.insertBefore(prev, host.firstChild); }
-   prev.innerHTML = '<div class="vT"><span>✝ Versículo del día · '+esc(v[0])+'</span><button class="vX" id="versX" aria-label="Ocultar por hoy">✕</button></div>'+
-    '<div class="vTx">“'+esc(v[2])+'”</div><div class="vRf">'+esc(v[1])+' · '+VERSION+'</div>';
+   var cuerpo = v.t ? '<div class="vTx">“'+esc(v.t)+'”</div>' : '<div class="vPa">Paráfrasis</div><div class="vTx">'+esc(v.p)+'</div>';
+   prev.innerHTML = '<div class="vT"><span>✝ Versículo del día · '+esc(v.tema)+'</span><button class="vX" id="versX" aria-label="Ocultar por hoy">✕</button></div>'+
+    cuerpo+'<div class="vRf"><span>'+esc(v.ref)+(v.t?' · '+VERSION:'')+'</span>'+(hay?'<button class="vMas" id="versMas">Ver más ›</button>':'')+'</div>';
+   var mas = document.getElementById('versMas'); if(mas) mas.onclick = function(){ abrir(v); };
    var x = document.getElementById('versX');
    if(x) x.onclick = function(){ try{ localStorage.setItem('ppc_vers_oculto', String(diaN())); }catch(e){} render(); };
+  }
+  function cerrar(){ var m = document.getElementById('ppcVersModal'); if(m) m.remove(); document.removeEventListener('keydown', tecla); try{ document.body.style.overflow = window.__versOv||''; }catch(e){} }
+  function tecla(e){ if(e.key==='Escape') cerrar(); }
+  function box(tit, txt, cls){ return txt ? '<div class="vBox '+(cls||'')+'"><h4>'+tit+'</h4><p>'+esc(txt)+'</p></div>' : ''; }
+  function abrir(v){
+   css(); cerrar();
+   var m = document.createElement('div'); m.id = 'ppcVersModal'; m.setAttribute('role','dialog'); m.setAttribute('aria-label','Versículo del día');
+   m.innerHTML = '<div class="vSh"><div class="vHd"><span>✝ Versículo del día</span><button class="vCl" id="versCl" aria-label="Cerrar">✕</button></div>'+
+    '<span class="vTm">'+esc(v.tema)+'</span>'+
+    (v.t ? '<div class="vBig">“'+esc(v.t)+'”</div><div class="vRef">'+esc(v.ref)+' · '+VERSION+'</div>' : '<div class="vBig">'+esc(v.ref)+'</div><div class="vRef" style="font-weight:600;color:var(--text-muted,#9BA1AA)">Consulta el texto completo en tu Biblia RVR1960</div>')+
+    box('¿De qué se trata?', v.p)+box('Lo que dice la psicología', v.c)+box('Cómo aplicarlo hoy', v.a)+box('Pregunta para tu día', v.q, 'vQ')+
+    '<div class="vNt">Contenido educativo de reflexión y hábitos. No sustituye evaluación ni tratamiento psicológico, médico o nutricional.</div></div>';
+   m.addEventListener('click', function(e){ if(e.target===m) cerrar(); });
+   document.body.appendChild(m);
+   try{ window.__versOv = document.body.style.overflow; document.body.style.overflow = 'hidden'; }catch(e){}
+   document.getElementById('versCl').onclick = cerrar; document.addEventListener('keydown', tecla);
   }
   function enganchar(){
    if(window.__versHook) return; window.__versHook = 1;
@@ -895,6 +940,6 @@
    render();
   });
   var n = 0, iv = setInterval(function(){ n++; if((forzado||D.activo) && !document.getElementById('ppcVersCard')) render(); if(n>30) clearInterval(iv); }, 1000);
-  window.ppcVersiculos = {hoy: hoyV, total: function(){ return V.length; }, lista: V};
+  window.ppcVersiculos = {hoy: hoyV, total: function(){ var L = lista(); return L ? L.length : V.length; }, lista: function(){ return lista() || V; }, banco: function(){ return window.PPC_VERS_BANCO || []; }, abrir: abrir};
  }catch(e){ try{ console.warn('ppc-versiculos', e); }catch(x){} }
 })();
