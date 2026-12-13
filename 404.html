@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Pro Performance Coach</title>
+<meta name="theme-color" content="#E8C15C">
+<link rel="apple-touch-icon" href="https://ppccoach.paulcifuentes91.workers.dev/icons/apple-touch-icon.png">
+<style>
+  :root{ --bg:#14171B; --surface:#1D2126; --border:#2E333A; --text:#F3F2EE; --muted:#9BA1AA; --accent:#E8C15C; }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .box{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px 20px;text-align:center}
+  img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(212,175,55,.55))}
+  h1{font-family:Oswald,Impact,sans-serif;color:var(--accent);font-size:24px;letter-spacing:.5px;margin:10px 0 8px}
+  p{color:var(--muted);line-height:1.5;font-size:14px;margin:0 0 14px}
+  a{display:block;margin-top:8px;padding:13px;border-radius:12px;background:var(--accent);color:#14171B;font-weight:700;text-decoration:none}
+  small{display:block;margin-top:14px;color:#666B73;font-size:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="https://ppccoach.paulcifuentes91.workers.dev/icons/icon-192.png" alt="">
+  <h1>Tu app se mudó</h1>
+  <p>Ahora tu plan está en un enlace personal y privado. Tus registros, fotos y progreso se mantienen.</p>
+  <p>Pídele a tu coach tu enlace nuevo, ábrelo y vuelve a agregarlo a la pantalla de inicio.</p>
+  <a id="wa" href="https://wa.me/56940104452">Pedir mi enlace por WhatsApp</a>
+  <small>Puedes borrar el ícono antiguo de tu pantalla de inicio después de instalar el nuevo.</small>
+</div>
+<script>
+document.getElementById('wa').href = 'https://wa.me/56940104452?text=' + encodeURIComponent('Hola Paul, necesito mi enlace nuevo de la app');
+</script>
+</body>
+</html>
